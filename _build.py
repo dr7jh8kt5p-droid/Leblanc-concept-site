@@ -7,7 +7,7 @@ OUT = sys.argv[1]
 SITE = "https://www.leblancsanitaire.be"
 # Photos : dossier images/ de l'ancien site (déjà sur l'hébergement).
 # Pour la mise en ligne sur le même serveur, remplacer par "images/".
-PH = SITE + "/images/"
+PH = "assets/img/photos/"
 TEL = "+3271727112"
 TEL_TXT = "071 72 71 12"
 MAIL = "info@leblancsanitaire.be"
@@ -52,7 +52,7 @@ def jsonld():
     data = {
       "@context":"https://schema.org","@type":"HomeAndConstructionBusiness",
       "name":"Leblanc Concept – Sanitaire & Chauffage","alternateName":"Leblanc Sanitaire",
-      "url":SITE+"/","logo":SITE+"/assets/img/logo-symbole.png","image":PH+"leblanc-sanitaire-chauffage-mettet-namur.jpg",
+      "url":SITE+"/","logo":SITE+"/assets/img/logo-symbole.png","image":SITE+"/"+PH+"leblanc-sanitaire-chauffage-mettet-namur.jpg",
       "telephone":"+32 71 72 71 12","email":MAIL,"vatID":"BE0446181192",
       "address":{"@type":"PostalAddress","streetAddress":"Rue Albert 1er 112","postalCode":"5640","addressLocality":"Mettet","addressRegion":"Namur","addressCountry":"BE"},
       "areaServed":TOWNS,
@@ -71,6 +71,7 @@ def head(title, desc, path, img):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
+<meta name="claude:search" content="Maquette du site vitrine Leblanc Concept, magasin de sanitaire, chauffage et tuyauterie à Mettet. Pages produits, contact, horaires et pages légales, en noir, blanc et orange.">
 <meta name="description" content="{escape(desc)}">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
@@ -79,7 +80,7 @@ def head(title, desc, path, img):
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:description" content="{escape(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{img}">
+<meta property="og:image" content="{SITE}/{img}">
 <meta name="theme-color" content="#151934">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/favicon.png">
@@ -142,8 +143,8 @@ def footer():
 <div><h4>Horaires</h4>{hours_table()}</div>
 </div>
 <div class="footer__bottom">
-<span>© <span id="y">2026</span> Leblanc Sanitaire SRL · TVA BE 0446.181.192</span>
-<span><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></span>
+<span>© <span id="y">2026</span> Leblanc Sanitaire SRL · Rue Albert 1er 112, 5640 Mettet · BCE/TVA BE 0446.181.192 · RPM Liège, division Namur</span>
+<span><a href="mentions-legales.html">Mentions légales</a> · <a href="conditions-utilisation.html">Conditions d'utilisation</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="politique-cookies.html">Cookies</a></span>
 </div>
 </div></footer>
 <div class="callbar"><a class="btn btn--primary" href="tel:{TEL}">{ICON["phone"]}Appeler</a><a class="btn btn--outline" href="{MAPS}" target="_blank" rel="noopener">{ICON["pin"]}Itinéraire</a></div>
@@ -420,20 +421,24 @@ def legal(slug, title, h1, body):
     write(slug, html)
 
 legal("mentions-legales.html", "Mentions légales | Leblanc Concept", "Mentions légales", f'''
+<p>Conformément au Code de droit économique belge (livre XII, commerce électronique), voici les informations sur l'entreprise qui exploite ce site.</p>
 <h2>Éditeur du site</h2>
-<p>Leblanc Sanitaire SRL<br>Rue Albert 1er 112, 5640 Mettet, Belgique<br>
-Numéro d'entreprise (BCE) et TVA : BE 0446.181.192<br>
+<p><strong>Leblanc Sanitaire SRL</strong> (société à responsabilité limitée), exploitant la marque Leblanc Concept<br>
+Siège social et magasin : Rue Albert 1er 112, 5640 Mettet, Belgique<br>
+Numéro d'entreprise (BCE) : 0446.181.192<br>
+Numéro de TVA : BE 0446.181.192<br>
+Registre des personnes morales : RPM Liège, division Namur<br>
 Téléphone : <a href="tel:{TEL}">{TEL_TXT}</a> · E-mail : <a href="mailto:{MAIL}">{MAIL}</a></p>
 <h2>Hébergement</h2>
-<p>[À compléter : nom, adresse et site web de l'hébergeur.]</p>
+<p>[À compléter lors de la mise en ligne : nom, adresse et site web de l'hébergeur.]</p>
 <h2>Propriété intellectuelle</h2>
-<p>Les textes, photos, logos et éléments graphiques de ce site appartiennent à Leblanc Sanitaire SRL ou sont utilisés avec l'accord de leurs auteurs. Les noms de marques cités appartiennent à leurs propriétaires respectifs. Toute reproduction sans autorisation est interdite.</p>
+<p>Les textes, photos, logos et éléments graphiques de ce site appartiennent à Leblanc Sanitaire SRL ou sont utilisés avec l'accord de leurs auteurs. Les marques citées appartiennent à leurs propriétaires respectifs. Toute reproduction sans autorisation écrite est interdite.</p>
 <h2>Prix et informations</h2>
-<p>Les informations de ce site sont données à titre indicatif. Les prix, disponibilités et conditions des promotions sont confirmés en magasin ou sur devis.</p>
-<h2>Responsabilité</h2>
-<p>Nous faisons notre possible pour que les informations publiées soient exactes et à jour, sans pouvoir le garantir. Les liens vers des sites externes sont fournis pour votre confort ; nous ne sommes pas responsables de leur contenu.</p>
+<p>Ce site présente nos produits et services ; il ne permet pas d'acheter en ligne. Les prix, disponibilités et conditions des promotions sont confirmés en magasin ou sur devis.</p>
+<h2>Règlement des litiges</h2>
+<p>En cas de réclamation, contactez-nous d'abord : nous cherchons toujours une solution à l'amiable. Les consommateurs peuvent aussi s'adresser au Service de Médiation pour le Consommateur (<a href="https://mediationconsommateur.be" target="_blank" rel="noopener">mediationconsommateur.be</a>).</p>
 <h2>Droit applicable</h2>
-<p>Ce site est soumis au droit belge.</p>''')
+<p>Ce site est soumis au droit belge. Voir aussi nos <a href="conditions-utilisation.html">conditions d'utilisation</a>, notre <a href="confidentialite.html">politique de confidentialité</a> et notre <a href="politique-cookies.html">politique cookies</a>.</p>''')
 
 legal("confidentialite.html", "Politique de confidentialité | Leblanc Concept", "Politique de confidentialité", f'''
 <p>Leblanc Sanitaire SRL respecte votre vie privée et traite vos données personnelles conformément au Règlement général sur la protection des données (RGPD).</p>
@@ -448,9 +453,48 @@ legal("confidentialite.html", "Politique de confidentialité | Leblanc Concept",
 <h2>Destinataires</h2>
 <p>Vos données ne sont ni vendues ni cédées. Elles ne sont accessibles qu'à notre équipe et à notre hébergeur, pour le fonctionnement technique du site.</p>
 <h2>Cookies et mesure d'audience</h2>
-<p>Ce site n'utilise aucun cookie de suivi ni outil de mesure d'audience. Les polices de caractères sont hébergées sur notre propre serveur : aucune donnée n'est envoyée à des tiers lors de votre visite. Le lien « Itinéraire » ouvre Google Maps dans un nouvel onglet, soumis à la politique de Google.</p>
+<p>Ce site n'utilise aucun cookie ni outil de mesure d'audience. Détails dans notre <a href="politique-cookies.html">politique cookies</a>.</p>
+<h2>Sécurité</h2>
+<p>Le site est servi en connexion chiffrée (HTTPS). Seules les personnes de notre équipe qui traitent votre demande ont accès à vos messages.</p>
 <h2>Vos droits</h2>
 <p>Vous pouvez demander l'accès, la rectification, l'effacement ou la limitation de vos données, vous opposer à leur traitement ou retirer votre consentement en écrivant à <a href="mailto:{MAIL}">{MAIL}</a>. Vous pouvez aussi introduire une réclamation auprès de l'Autorité de protection des données (<a href="https://www.autoriteprotectiondonnees.be" target="_blank" rel="noopener">autoriteprotectiondonnees.be</a>).</p>''')
+
+
+legal("conditions-utilisation.html", "Conditions d'utilisation | Leblanc Concept", "Conditions d'utilisation", f'''
+<p>Dernière mise à jour : décembre 2026. En utilisant ce site, vous acceptez les conditions ci-dessous.</p>
+<h2>1. Objet du site</h2>
+<p>Ce site présente l'entreprise Leblanc Sanitaire SRL (Leblanc Concept), ses produits, ses services et ses coordonnées. Il ne permet pas de commander ou de payer en ligne.</p>
+<h2>2. Exactitude des informations</h2>
+<p>Nous veillons à publier des informations exactes et à jour. Les photos ne sont pas contractuelles et les gammes présentées peuvent évoluer. Seuls un devis ou une confirmation en magasin engagent l'entreprise.</p>
+<h2>3. Utilisation du site</h2>
+<p>Vous vous engagez à utiliser le site de manière normale et loyale : ne pas tenter d'en perturber le fonctionnement, ne pas envoyer de messages abusifs ou publicitaires par le formulaire de contact, ne pas copier son contenu à des fins commerciales.</p>
+<h2>4. Formulaire de contact</h2>
+<p>Les informations que vous envoyez doivent être exactes. Elles sont traitées comme décrit dans notre <a href="confidentialite.html">politique de confidentialité</a>. L'envoi d'un message ne constitue pas une commande.</p>
+<h2>5. Propriété intellectuelle</h2>
+<p>Tous les éléments du site (textes, photos, logo, mise en page) sont protégés. Toute reproduction, même partielle, nécessite notre accord écrit.</p>
+<h2>6. Liens externes</h2>
+<p>Le site contient des liens vers d'autres sites (par exemple Google Maps). Nous ne contrôlons pas leur contenu et déclinons toute responsabilité à leur sujet.</p>
+<h2>7. Responsabilité</h2>
+<p>Nous mettons tout en œuvre pour que le site soit accessible, sans pouvoir garantir l'absence d'interruptions ou d'erreurs. Notre responsabilité ne peut être engagée pour un dommage indirect lié à l'utilisation du site, dans les limites permises par la loi.</p>
+<h2>8. Modification des conditions</h2>
+<p>Nous pouvons adapter ces conditions à tout moment. La version publiée sur le site est celle qui s'applique.</p>
+<h2>9. Droit applicable</h2>
+<p>Ces conditions sont soumises au droit belge. En cas de litige, et à défaut d'accord amiable, les tribunaux de l'arrondissement judiciaire de Namur sont compétents, sans préjudice des règles protectrices du consommateur.</p>''')
+
+legal("politique-cookies.html", "Politique cookies | Leblanc Concept", "Politique cookies", f'''
+<p>Dernière mise à jour : décembre 2026.</p>
+<h2>En bref</h2>
+<p><strong>Ce site n'utilise aucun cookie</strong> : ni cookie publicitaire, ni cookie de mesure d'audience (pas de Google Analytics), ni cookie de réseau social. C'est pour cela qu'aucun bandeau ne vous demande votre consentement : la loi belge (article 10/2 de la loi du 30 juillet 2018 et la directive ePrivacy) ne l'impose que lorsqu'un site dépose des cookies non indispensables.</p>
+<h2>Qu'est-ce qu'un cookie ?</h2>
+<p>Un cookie est un petit fichier qu'un site enregistre dans votre navigateur pour mémoriser des informations sur votre visite.</p>
+<h2>Polices et contenus externes</h2>
+<p>Les polices de caractères et les images sont hébergées sur notre propre serveur. Aucune donnée n'est donc transmise à Google Fonts ou à un autre service lors de votre visite. Nous n'intégrons pas de carte Google Maps dans nos pages : le lien « Itinéraire » ouvre Google Maps dans un nouvel onglet, où s'appliquent les règles de Google.</p>
+<h2>Si cela change</h2>
+<p>Si nous ajoutons un jour un outil qui dépose des cookies (statistiques, vidéo, carte intégrée…), nous mettrons cette page à jour et nous vous demanderons votre accord avant tout dépôt de cookie non indispensable, avec la possibilité de refuser aussi facilement que d'accepter.</p>
+<h2>Gérer les cookies dans votre navigateur</h2>
+<p>Vous pouvez à tout moment supprimer ou bloquer les cookies dans les réglages de votre navigateur (Chrome, Safari, Firefox, Edge…).</p>
+<h2>Contact</h2>
+<p>Pour toute question : <a href="mailto:{MAIL}">{MAIL}</a>. Voir aussi notre <a href="confidentialite.html">politique de confidentialité</a>.</p>''')
 
 # ---------- Fichiers SEO ----------
 urls = ["index.html"] + [s for s,_,_,_ in SERVICES] + ["contact.html"]

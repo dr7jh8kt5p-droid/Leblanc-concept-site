@@ -70,6 +70,8 @@ def head(title, desc, path, img):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{escape(title)}</title>
 <meta name="claude:search" content="Maquette du site vitrine Leblanc Concept, magasin de sanitaire, chauffage et tuyauterie à Mettet. Pages produits, contact, horaires et pages légales, en noir, blanc et orange.">
 <meta name="description" content="{escape(desc)}">
@@ -138,7 +140,7 @@ def footer():
 <li>Rue Albert 1er 112<br>5640 Mettet</li>
 <li><a href="tel:{TEL}">{TEL_TXT}</a></li>
 <li><a href="mailto:{MAIL}">{MAIL}</a></li>
-<li><a href="{MAPS}" target="_blank" rel="noopener">Itinéraire</a></li>
+<li><a href="{MAPS}" target="_blank" rel="noopener noreferrer">Itinéraire</a></li>
 </ul></div>
 <div><h4>Horaires</h4>{hours_table()}</div>
 </div>
@@ -147,9 +149,8 @@ def footer():
 <span><a href="mentions-legales.html">Mentions légales</a> · <a href="conditions-utilisation.html">Conditions d'utilisation</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="politique-cookies.html">Cookies</a></span>
 </div>
 </div></footer>
-<div class="callbar"><a class="btn btn--primary" href="tel:{TEL}">{ICON["phone"]}Appeler</a><a class="btn btn--outline" href="{MAPS}" target="_blank" rel="noopener">{ICON["pin"]}Itinéraire</a></div>
+<div class="callbar"><a class="btn btn--primary" href="tel:{TEL}">{ICON["phone"]}Appeler</a><a class="btn btn--outline" href="{MAPS}" target="_blank" rel="noopener noreferrer">{ICON["pin"]}Itinéraire</a></div>
 <div class="lightbox" role="dialog" aria-modal="true" aria-label="Agrandissement"><button type="button" aria-label="Fermer">×</button><img alt=""></div>
-<script>document.getElementById("y").textContent=new Date().getFullYear()</script>
 <script src="assets/js/main.js" defer></script>
 </body>
 </html>
@@ -358,7 +359,7 @@ home += f'''<main id="contenu">
 <div class="reveal"><span class="eyebrow">Showroom</span><h2>Venez voir, toucher, comparer</h2>
 <p>Notre showroom salle de bain vous permet de découvrir meubles, douches, robinetterie et accessoires en vrai, avant de vous décider.</p>
 <p>Construction en préparation, rénovation à venir, simple remplacement ? Venez avec vos envies, vos questions ou vos plans : nous construisons la suite ensemble.</p>
-<div class="btn-row"><a class="btn btn--primary" href="salle-de-bain-leblanc-sanitaire-mettet.html">Découvrir la salle de bain</a><a class="btn btn--outline" href="{MAPS}" target="_blank" rel="noopener">Itinéraire</a></div></div>
+<div class="btn-row"><a class="btn btn--primary" href="salle-de-bain-leblanc-sanitaire-mettet.html">Découvrir la salle de bain</a><a class="btn btn--outline" href="{MAPS}" target="_blank" rel="noopener noreferrer">Itinéraire</a></div></div>
 </div></section>
 
 <section class="section section--soft"><div class="container">
@@ -371,7 +372,7 @@ home += f'''<main id="contenu">
 <p>Particuliers et professionnels nous font confiance à Mettet et dans toute l'Entre-Sambre-et-Meuse, de Charleroi à Namur.</p>
 <div class="towns">{"".join(f"<span>{t}</span>" for t in TOWNS)}</div></div>
 <div class="reveal"><div class="info-grid">
-<div class="info"><h3>{ICON["pin"]}Adresse</h3><p>Rue Albert 1er 112<br>5640 Mettet</p><a href="{MAPS}" target="_blank" rel="noopener">Ouvrir dans Google Maps</a></div>
+<div class="info"><h3>{ICON["pin"]}Adresse</h3><p>Rue Albert 1er 112<br>5640 Mettet</p><a href="{MAPS}" target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps</a></div>
 <div class="info"><h3>{ICON["clock"]}Horaires</h3>{hours_table()}</div>
 </div></div>
 </div></section>
@@ -384,30 +385,31 @@ contact = head("Contact et horaires | Leblanc Concept à Mettet",
                "Contactez Leblanc Concept à Mettet : 071 72 71 12, info@leblancsanitaire.be, rue Albert 1er 112. Ouvert du lundi au samedi. Formulaire de demande de devis.",
                "contact.html", PH+"tuyau-leblanc-sanitaire-mettet-egouttage.jpg") + header("contact.html")
 contact += page_hero("Parlons de votre projet", "Une question, un devis, une pièce à commander ? Appelez-nous, passez au magasin ou envoyez-nous un message.", "tuyau-leblanc-sanitaire-mettet-egouttage.jpg", "Contact")
-contact += f'''<section class="section"><div class="container split" style="align-items:start">
+contact += f'''<section class="section"><div class="container split split--top">
 <div>
 <div id="form-status" role="status" hidden></div>
 <form class="form" action="contact.php" method="post">
-<h2 style="font-size:1.5rem;margin:0">Envoyer un message</h2>
+<h2 class="form-title">Envoyer un message</h2>
 <div class="row">
-<div class="field"><label for="nom">Nom <span class="req">*</span></label><input id="nom" name="nom" autocomplete="name" required></div>
-<div class="field"><label for="tel">Téléphone</label><input id="tel" name="telephone" type="tel" autocomplete="tel"></div>
+<div class="field"><label for="nom">Nom <span class="req">*</span></label><input id="nom" name="nom" maxlength="100" autocomplete="name" required></div>
+<div class="field"><label for="tel">Téléphone</label><input id="tel" name="telephone" maxlength="30" type="tel" autocomplete="tel"></div>
 </div>
-<div class="field"><label for="email">E-mail <span class="req">*</span></label><input id="email" name="email" type="email" autocomplete="email" required></div>
+<div class="field"><label for="email">E-mail <span class="req">*</span></label><input id="email" name="email" maxlength="150" type="email" autocomplete="email" required></div>
 <div class="field"><label for="sujet">Sujet <span class="req">*</span></label>
 <select id="sujet" name="sujet" required><option value="">Choisir…</option><option>Salle de bain</option><option>Chauffage</option><option>Ventilation</option><option>Tuyauterie</option><option>Traitement de l'eau</option><option>Jardinage</option><option>Matériel professionnel</option><option>Location d'outillage</option><option>Autre</option></select></div>
-<div class="field"><label for="message">Message <span class="req">*</span></label><textarea id="message" name="message" required></textarea></div>
+<div class="field"><label for="message">Message <span class="req">*</span></label><textarea id="message" name="message" maxlength="5000" required></textarea></div>
 <div class="hp" aria-hidden="true"><label for="site">Ne pas remplir</label><input id="site" name="site" tabindex="-1" autocomplete="off"></div>
+<input type="hidden" id="ts" name="ts" value="">
 <label class="consent"><input type="checkbox" name="consentement" required><span>J'accepte que mes données soient utilisées pour répondre à ma demande, conformément à la <a href="confidentialite.html">politique de confidentialité</a>. <span class="req">*</span></span></label>
 <div><button class="btn btn--primary" type="submit">Envoyer le message</button></div>
 <p class="form-note"><span class="req">*</span> Champs obligatoires. Nous répondons en général dans la journée ouvrable.</p>
 </form>
 </div>
-<div class="info-grid" style="grid-template-columns:1fr">
-<div class="info"><h3>{ICON["phone"]}Téléphone</h3><p><a href="tel:{TEL}">{TEL_TXT}</a></p><p style="color:var(--muted);font-size:.9rem">Fax : 071 72 71 66</p></div>
+<div class="info-grid info-grid--single">
+<div class="info"><h3>{ICON["phone"]}Téléphone</h3><p><a href="tel:{TEL}">{TEL_TXT}</a></p><p class="note">Fax : 071 72 71 66</p></div>
 <div class="info"><h3>{ICON["mail"]}E-mail</h3><p><a href="mailto:{MAIL}">{MAIL}</a></p></div>
-<div class="info"><h3>{ICON["pin"]}Magasin et showroom</h3><p>Leblanc Sanitaire SRL<br>Rue Albert 1er 112<br>5640 Mettet</p><a href="{MAPS}" target="_blank" rel="noopener">Itinéraire dans Google Maps</a></div>
-<div class="info"><h3>{ICON["clock"]}Horaires</h3><p data-open-status style="display:flex;align-items:center;gap:.5em;font-weight:600"><span class="dot"></span><span data-label></span></p>{hours_table()}</div>
+<div class="info"><h3>{ICON["pin"]}Magasin et showroom</h3><p>Leblanc Sanitaire SRL<br>Rue Albert 1er 112<br>5640 Mettet</p><a href="{MAPS}" target="_blank" rel="noopener noreferrer">Itinéraire dans Google Maps</a></div>
+<div class="info"><h3>{ICON["clock"]}Horaires</h3><p data-open-status class="open-line"><span class="dot"></span><span data-label></span></p>{hours_table()}</div>
 </div>
 </div></section>'''
 contact += footer()
@@ -416,7 +418,7 @@ write("contact.html", contact)
 # ---------- Pages légales ----------
 def legal(slug, title, h1, body):
     html = head(title, h1 + " du site Leblanc Concept.", slug, PH+"leblanc-sanitaire-chauffage-mettet-namur.jpg").replace('<meta name="description"', '<meta name="robots" content="noindex,follow">\n<meta name="description"', 1) + header(slug)
-    html += f'<main id="contenu"><section class="section"><div class="container prose"><nav class="crumbs" aria-label="Fil d\'Ariane" style="color:var(--muted)"><a href="index.html" style="color:var(--blue)">Accueil</a> › {h1}</nav><h1 style="font-size:2.2rem">{h1}</h1>{body}</div></section>'
+    html += f'<main id="contenu"><section class="section"><div class="container prose"><nav class="crumbs crumbs--light" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> › {h1}</nav><h1 class="legal-title">{h1}</h1>{body}</div></section>'
     html += footer()
     write(slug, html)
 
@@ -436,29 +438,71 @@ Téléphone : <a href="tel:{TEL}">{TEL_TXT}</a> · E-mail : <a href="mailto:{MAI
 <h2>Prix et informations</h2>
 <p>Ce site présente nos produits et services ; il ne permet pas d'acheter en ligne. Les prix, disponibilités et conditions des promotions sont confirmés en magasin ou sur devis.</p>
 <h2>Règlement des litiges</h2>
-<p>En cas de réclamation, contactez-nous d'abord : nous cherchons toujours une solution à l'amiable. Les consommateurs peuvent aussi s'adresser au Service de Médiation pour le Consommateur (<a href="https://mediationconsommateur.be" target="_blank" rel="noopener">mediationconsommateur.be</a>).</p>
+<p>En cas de réclamation, contactez-nous d'abord : nous cherchons toujours une solution à l'amiable. Les consommateurs peuvent aussi s'adresser au Service de Médiation pour le Consommateur (<a href="https://mediationconsommateur.be" target="_blank" rel="noopener noreferrer">mediationconsommateur.be</a>).</p>
 <h2>Droit applicable</h2>
 <p>Ce site est soumis au droit belge. Voir aussi nos <a href="conditions-utilisation.html">conditions d'utilisation</a>, notre <a href="confidentialite.html">politique de confidentialité</a> et notre <a href="politique-cookies.html">politique cookies</a>.</p>''')
 
 legal("confidentialite.html", "Politique de confidentialité | Leblanc Concept", "Politique de confidentialité", f'''
-<p>Leblanc Sanitaire SRL respecte votre vie privée et traite vos données personnelles conformément au Règlement général sur la protection des données (RGPD).</p>
-<h2>Responsable du traitement</h2>
-<p>Leblanc Sanitaire SRL, rue Albert 1er 112, 5640 Mettet · <a href="mailto:{MAIL}">{MAIL}</a></p>
-<h2>Données collectées</h2>
-<p>Lorsque vous utilisez le formulaire de contact, nous recevons votre nom, votre adresse e-mail, votre numéro de téléphone (facultatif) et votre message.</p>
-<h2>Finalité et base légale</h2>
-<p>Ces données servent uniquement à répondre à votre demande et, le cas échéant, à établir un devis. Le traitement repose sur votre consentement et sur les mesures précontractuelles prises à votre demande.</p>
-<h2>Durée de conservation</h2>
-<p>Vos messages sont conservés le temps nécessaire au traitement de votre demande, et au maximum 3 ans après notre dernier échange, sauf si une relation commerciale impose une durée plus longue (obligations comptables).</p>
-<h2>Destinataires</h2>
-<p>Vos données ne sont ni vendues ni cédées. Elles ne sont accessibles qu'à notre équipe et à notre hébergeur, pour le fonctionnement technique du site.</p>
-<h2>Cookies et mesure d'audience</h2>
-<p>Ce site n'utilise aucun cookie ni outil de mesure d'audience. Détails dans notre <a href="politique-cookies.html">politique cookies</a>.</p>
-<h2>Sécurité</h2>
-<p>Le site est servi en connexion chiffrée (HTTPS). Seules les personnes de notre équipe qui traitent votre demande ont accès à vos messages.</p>
-<h2>Vos droits</h2>
-<p>Vous pouvez demander l'accès, la rectification, l'effacement ou la limitation de vos données, vous opposer à leur traitement ou retirer votre consentement en écrivant à <a href="mailto:{MAIL}">{MAIL}</a>. Vous pouvez aussi introduire une réclamation auprès de l'Autorité de protection des données (<a href="https://www.autoriteprotectiondonnees.be" target="_blank" rel="noopener">autoriteprotectiondonnees.be</a>).</p>''')
+<p>Dernière mise à jour : décembre 2026.</p>
+<p>Leblanc Sanitaire SRL respecte votre vie privée. Cette page explique quelles données nous traitons, pourquoi, combien de temps, et quels sont vos droits, conformément au Règlement général sur la protection des données (RGPD, règlement UE 2016/679) et à la loi belge du 30 juillet 2018.</p>
 
+<h2>1. Responsable du traitement</h2>
+<p>Leblanc Sanitaire SRL, Rue Albert 1er 112, 5640 Mettet, Belgique · BCE 0446.181.192<br>
+E-mail : <a href="mailto:{MAIL}">{MAIL}</a> · Téléphone : <a href="tel:{TEL}">{TEL_TXT}</a><br>
+Notre entreprise n'est pas tenue de désigner un délégué à la protection des données ; vous pouvez nous écrire directement pour toute question.</p>
+
+<h2>2. Quelles données, pourquoi et sur quelle base légale ?</h2>
+<ul>
+<li><strong>Formulaire de contact</strong> : nom, e-mail, téléphone (facultatif), sujet et message. But : répondre à votre demande et, si vous le souhaitez, établir un devis. Base légale : mesures précontractuelles prises à votre demande (art. 6.1.b RGPD) et votre consentement (art. 6.1.a), que vous pouvez retirer à tout moment.</li>
+<li><strong>E-mails et appels</strong> : les informations que vous nous communiquez par e-mail ou par téléphone, pour la même finalité et sur la même base. Les appels ne sont pas enregistrés.</li>
+<li><strong>Journaux techniques du serveur</strong> : adresse IP, date, page demandée et navigateur, enregistrés automatiquement par l'hébergeur. But : sécurité du site et prévention des abus (limitation des envois massifs du formulaire). Base légale : notre intérêt légitime à protéger le site (art. 6.1.f).</li>
+</ul>
+<p>Les champs marqués d'un astérisque sont nécessaires pour vous répondre. Sans eux, nous ne pouvons pas traiter votre demande. Nous ne prenons aucune décision automatisée et ne faisons aucun profilage.</p>
+
+<h2>3. Durée de conservation</h2>
+<ul>
+<li>Demandes de contact sans suite : 3 ans maximum après notre dernier échange.</li>
+<li>Si vous devenez client : la durée imposée par nos obligations comptables et fiscales (7 ans pour les pièces comptables).</li>
+<li>Journaux du serveur : 12 mois maximum, selon la configuration de l'hébergeur.</li>
+<li>Compteur anti-spam du formulaire : adresse IP hachée (non lisible), effacée après 2 heures.</li>
+</ul>
+
+<h2>4. Destinataires</h2>
+<p>Vos données ne sont jamais vendues, louées ni cédées. Elles sont accessibles uniquement :</p>
+<ul>
+<li>aux membres de notre équipe qui traitent votre demande ;</li>
+<li>à nos sous-traitants techniques, liés par contrat et tenus à la confidentialité : l'hébergeur du site et notre fournisseur de messagerie e-mail ;</li>
+<li>aux autorités, uniquement si la loi l'exige.</li>
+</ul>
+
+<h2>5. Transferts hors de l'Union européenne</h2>
+<p>Nous privilégions des prestataires situés dans l'Union européenne. Si un prestataire devait traiter des données hors de l'UE, ce transfert serait encadré par une décision d'adéquation de la Commission européenne ou par des clauses contractuelles types, et cette page serait mise à jour.</p>
+
+<h2>6. Cookies</h2>
+<p>Ce site n'utilise aucun cookie ni outil de mesure d'audience, et ne charge aucun contenu de services tiers (polices, cartes, réseaux sociaux). Détails dans notre <a href="politique-cookies.html">politique cookies</a>.</p>
+
+<h2>7. Sécurité</h2>
+<p>Le site est servi en connexion chiffrée (HTTPS) et protégé par des en-têtes de sécurité qui empêchent l'exécution de scripts non autorisés. Le formulaire est protégé contre les robots et les envois massifs. L'accès aux messages reçus est limité aux personnes qui en ont besoin.</p>
+
+<h2>8. Vos droits</h2>
+<p>Vous pouvez à tout moment :</p>
+<ul>
+<li>accéder à vos données et en obtenir une copie ;</li>
+<li>les faire rectifier ou effacer ;</li>
+<li>demander la limitation de leur traitement ou vous y opposer ;</li>
+<li>demander leur portabilité (les recevoir dans un format lisible par une machine) ;</li>
+<li>retirer votre consentement, sans effet sur les traitements déjà effectués.</li>
+</ul>
+<p>Écrivez-nous à <a href="mailto:{MAIL}">{MAIL}</a>. Nous répondons dans un délai d'un mois. Nous pourrons vous demander de prouver votre identité si nous avons un doute raisonnable.</p>
+
+<h2>9. Réclamation</h2>
+<p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une plainte auprès de l'Autorité de protection des données : Rue de la Presse 35, 1000 Bruxelles · <a href="https://www.autoriteprotectiondonnees.be" target="_blank" rel="noopener noreferrer">autoriteprotectiondonnees.be</a>.</p>
+
+<h2>10. Mineurs</h2>
+<p>Ce site s'adresse aux adultes. Nous ne collectons pas sciemment de données concernant des enfants de moins de 13 ans.</p>
+
+<h2>11. Modifications</h2>
+<p>Nous pouvons mettre à jour cette politique, par exemple si nous changeons d'hébergeur ou de système de formulaire. La date en haut de page indique la dernière version.</p>''')
 
 legal("conditions-utilisation.html", "Conditions d'utilisation | Leblanc Concept", "Conditions d'utilisation", f'''
 <p>Dernière mise à jour : décembre 2026. En utilisant ce site, vous acceptez les conditions ci-dessous.</p>

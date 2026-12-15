@@ -290,3 +290,14 @@ p{margin:0 0 1em}
 .footer .brand i,.footer .brand b{color:#fff}
 /* Grille à 3 colonnes (tablette paysage, petit portable) : la carte contact prend 2 places */
 @media (min-width:861px) and (max-width:1219px){.grid--3 .card--cta{grid-column:span 2}}
+/* Classes utilitaires (remplacent les styles en ligne, pour la politique de sécurité CSP) */
+.split--top{align-items:start}
+.form-title{font-size:1.5rem;margin:0}
+.info-grid--single{grid-template-columns:1fr}
+.note{color:var(--muted);font-size:.9rem}
+.open-line{display:flex;align-items:center;gap:.5em;font-weight:600}
+.crumbs--light{color:var(--muted)}
+.crumbs--light a{color:var(--blue)}
+.legal-title{font-size:2.2rem}
+.prose ul{padding-left:1.2rem}
+.prose li{margin:.3rem 0}

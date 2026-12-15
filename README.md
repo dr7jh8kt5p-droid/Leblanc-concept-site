@@ -22,3 +22,10 @@ Ouvre `index.html` dans ton navigateur (double-clic). Les photos viennent du dos
 
 ## Modifier les textes
 Tous les textes sont dans `_build.py`. Modifie-les puis lance `python3 _build.py .` dans ce dossier pour régénérer les pages.
+
+## Sécurité
+- Politique de sécurité du contenu (CSP) : seuls les fichiers du site peuvent être chargés, aucun script externe ni en ligne.
+- Liens externes en `rel="noopener noreferrer"`.
+- `contact.php` : vérification de l'origine, piège à robots et délai minimum, limite de 5 envois par heure et par IP, liste blanche des sujets, protection contre l'injection d'en-têtes e-mail, texte brut uniquement.
+- En-têtes HTTP prêts à l'emploi : `.htaccess` (Apache) et `_headers` (Netlify / Cloudflare Pages). GitHub Pages ne permet pas d'en-têtes personnalisés : la CSP en balise meta prend le relais.
+- `.well-known/security.txt` pour signaler une faille.

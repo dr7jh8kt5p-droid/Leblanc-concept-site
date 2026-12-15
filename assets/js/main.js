@@ -2,6 +2,10 @@
 (function () {
   document.documentElement.classList.remove("no-js");
 
+  // Année du copyright
+  var y = document.getElementById("y");
+  if (y) y.textContent = String(new Date().getFullYear());
+
   // Menu mobile
   var toggle = document.querySelector(".menu-toggle");
   var nav = document.getElementById("nav");
@@ -78,6 +82,10 @@
     lb.addEventListener("click", function (e) { if (e.target !== lbImg) close(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
   }
+
+  // Horodatage du formulaire (les robots l'envoient trop vite)
+  var ts = document.getElementById("ts");
+  if (ts) ts.value = String(Math.floor(Date.now() / 1000));
 
   // Retour du formulaire de contact
   var q = new URLSearchParams(location.search);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Génère les pages HTML du site Leblanc Concept."""
-import json, os, sys
+import json, os, re, sys
 from html import escape
 
 OUT = sys.argv[1]
@@ -26,6 +26,7 @@ ICON = {
  "ruler": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3 8.7 2.7a1 1 0 0 0-1.4 0L2.7 7.3a1 1 0 0 0 0 1.4l12.6 12.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4z"/><path d="m7.5 10.5 2-2M10.5 13.5l2-2M13.5 16.5l2-2"/></svg>',
  "tool": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg>',
  "users": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
+ "chev": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
  "menu": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
 }
 
@@ -33,9 +34,9 @@ SERVICES = [
  # slug (anciennes URL conservées pour le référencement), nom, accroche, image de carte
  ("salle-de-bain-leblanc-sanitaire-mettet.html", "Salle de bain", "Showroom, meubles sur mesure, douches à l'italienne, robinetterie et équipements PMR.", "show-room-salle-de-bain-leblanc-sanitaire-mettet.jpg"),
  ("chauffage-leblanc-sanitaire-mettet.html", "Chauffage", "Étude de chauffage sur mesure : radiateurs, chauffage par le sol, chaudières, infrarouge.", "chaudiere-nuos.jpg"),
- ("ventilation-leblanc-sanitaire-mettet.html", "Ventilation", "VMC simple et double flux pour une maison saine qui respire, été comme hiver.", "ventilation-double-flux.jpg"),
- ("tuyauteries-leblanc-sanitaire-mettet.html", "Tuyauterie", "Un stock impressionnant : PVC, cuivre, acier, multicouche, égouttage jusqu'au Ø 400.", "tuyau-leblanc-sanitaire-castaigne-mettet.jpg"),
- ("traitement-de-l-eau-leblanc-sanitaire-mettet.html", "Traitement de l'eau", "Citernes, fosses septiques, gouttières et caniveaux pour valoriser l'eau de pluie.", "traitement-de-l-eau-leblanc-sanitaire-mettet.jpg"),
+ ("ventilation-leblanc-sanitaire-mettet.html", "Ventilation", "VMC simple et double flux. L'air se renouvelle sans refroidir la maison.", "ventilation-double-flux.jpg"),
+ ("tuyauteries-leblanc-sanitaire-mettet.html", "Tuyauterie", "PVC, cuivre, acier, multicouche. Égouttage en stock jusqu'au Ø 400.", "tuyau-leblanc-sanitaire-castaigne-mettet.jpg"),
+ ("traitement-de-l-eau-leblanc-sanitaire-mettet.html", "Traitement de l'eau", "Citernes, fosses septiques, gouttières et caniveaux pour garder l'eau de pluie.", "traitement-de-l-eau-leblanc-sanitaire-mettet.jpg"),
  ("jardinage-leblanc-sanitaire-mettet.html", "Jardinage", "Matériel Gardena, arrosage goutte-à-goutte, pompes, étangs et dalles TERRA-DALL.", "gardena-jardinage-leblanc-sanitaire.jpg"),
  ("leblanc-sanitaire-mettet.html", "Matériel professionnel", "Construction, agriculture, voirie, incendie, collectivités et location d'outillage.", "pour-les-professionnel-leblanc-mettet.jpg"),
 ]
@@ -93,6 +94,7 @@ def head(title, desc, path, img):
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
+<div class="progress" aria-hidden="true"><span></span></div>
 '''
 
 def brand():
@@ -111,7 +113,7 @@ def header(active):
 <button class="menu-toggle" aria-controls="nav" aria-expanded="false"><span class="hp">Menu</span>{ICON["menu"]}</button>
 <nav id="nav" class="nav" aria-label="Navigation principale">
 <a href="index.html"{cur("index.html")}>Accueil</a>
-<div class="has-sub"><a href="index.html#services"{svc_active}>Nos produits</a><div class="sub">{sub}</div></div>
+<div class="has-sub"><button class="sub-toggle" type="button" aria-expanded="false" aria-controls="sub-produits"{svc_active}>Nos produits{ICON["chev"]}</button><div class="sub" id="sub-produits">{sub}<a class="sub__all" href="index.html#services">Tous les produits</a></div></div>
 <a href="leblanc-sanitaire-mettet.html"{cur("leblanc-sanitaire-mettet.html")}>Professionnels</a>
 <a href="contact.html"{cur("contact.html")}>Contact</a>
 </nav>
@@ -125,7 +127,7 @@ def promo():
 
 def cta():
     return f'''<section class="section"><div class="container"><div class="cta reveal">
-<div><h2>Un projet, une question, une pièce introuvable ?</h2><p>Passez au magasin ou appelez-nous : notre équipe vous conseille et vous prépare un devis.</p></div>
+<div><h2>Un projet, une question, une pièce introuvable ?</h2><p>Passez au magasin ou appelez-nous. Nous vous conseillons et préparons votre devis.</p></div>
 <div class="btn-row"><a class="btn btn--primary" href="tel:{TEL}">{ICON["phone"]}Appeler</a><a class="btn btn--ghost" href="contact.html">Écrire un message</a></div>
 </div></div></section>'''
 
@@ -140,7 +142,7 @@ def footer():
 <li>Rue Albert 1er 112<br>5640 Mettet</li>
 <li><a href="tel:{TEL}">{TEL_TXT}</a></li>
 <li><a href="mailto:{MAIL}">{MAIL}</a></li>
-<li><a href="{MAPS}" target="_blank" rel="noopener noreferrer">Itinéraire</a></li>
+<li><a href="{MAPS}">Itinéraire</a></li>
 </ul></div>
 <div><h4>Horaires</h4>{hours_table()}</div>
 </div>
@@ -149,7 +151,7 @@ def footer():
 <span><a href="mentions-legales.html">Mentions légales</a> · <a href="conditions-utilisation.html">Conditions d'utilisation</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="politique-cookies.html">Cookies</a></span>
 </div>
 </div></footer>
-<div class="callbar"><a class="btn btn--primary" href="tel:{TEL}">{ICON["phone"]}Appeler</a><a class="btn btn--outline" href="{MAPS}" target="_blank" rel="noopener noreferrer">{ICON["pin"]}Itinéraire</a></div>
+<div class="callbar"><a class="btn btn--primary" href="tel:{TEL}">{ICON["phone"]}Appeler</a><a class="btn btn--outline" href="{MAPS}">{ICON["pin"]}Itinéraire</a></div>
 <div class="lightbox" role="dialog" aria-modal="true" aria-label="Agrandissement"><button type="button" aria-label="Fermer">×</button><img alt=""></div>
 <script src="assets/js/main.js" defer></script>
 </body>
@@ -191,12 +193,12 @@ PAGES = [
  dict(slug="salle-de-bain-leblanc-sanitaire-mettet.html", crumb="Salle de bain",
   title="Salle de bain et douche à Mettet | Showroom Leblanc Concept",
   desc="Showroom salle de bain à Mettet : meubles sur mesure, douches à l'italienne, robinetterie, WC, équipements PMR et saunas infrarouges. Conseils et devis chez Leblanc.",
-  h1="La salle de bain de vos rêves, à Mettet",
-  lead="Découvrez notre showroom et les meilleures marques, que vous rénoviez entièrement ou que vous remplaciez simplement une baignoire par une douche.",
+  h1="Votre salle de bain, choisie au showroom de Mettet",
+  lead="Rénovation complète ou baignoire à changer en douche : vous comparez les marques sur place, avec un conseiller.",
   hero="leblanc-sanitaire-salle-de-bain.jpg",
-  intro_h="Votre spécialiste incontournable pour la salle de bain",
-  intro=["Vous voulez donner un confort douillet à votre espace bain ? Remplacer en un clin d'œil votre vieille baignoire par un espace douche actuel ? Ou avez-vous besoin d'une installation sanitaire PMR, mieux adaptée à une mobilité réduite ?",
-         "Chez Leblanc, à Mettet, vous trouvez les meilleures marques et les conseils d'une équipe qui connaît son métier depuis plus de 50 ans. À découvrir aussi : nos saunas infrarouges Health Mate."],
+  intro_h="Ce que nous faisons pour votre salle de bain",
+  intro=["Vous voulez remplacer une vieille baignoire par une douche ? Adapter la salle de bain à une personne à mobilité réduite ? Tout refaire ?",
+         "Notre équipe conseille les familles de la région depuis plus de 50 ans. Vous trouvez aussi chez nous les saunas infrarouges Health Mate."],
   intro_img="leblanc-sanitaire-salle-de-bain-mettet.jpg",
   groups=[("Équipements",["Porcelaines : lavabos, tubs de douche, WC, bidets, lave-mains","Meubles de série et sur mesure","Miroirs et armoires de toilette, avec ou sans éclairage","Robinetterie","Accessoires : porte-serviettes, porte-savon…"]),
           ("Douche et WC",["Tubs de douche : acier émaillé, acryl, porcelaine, à l'italienne","Parois et cabines de douche","WC et abattants assortis, WC broyeurs","Urinoirs","Abattants de WC décoratifs","Extracteurs d'air"]),
@@ -206,12 +208,12 @@ PAGES = [
  dict(slug="chauffage-leblanc-sanitaire-mettet.html", crumb="Chauffage",
   title="Chauffage à Mettet : radiateurs, chaudières, chauffage par le sol | Leblanc",
   desc="Étude de chauffage sur mesure et devis complet à Mettet : chaudières, radiateurs, chauffage par le sol, panneaux infrarouges, tubage de cheminée. Pièces en stock.",
-  h1="Votre expert en chauffage à Mettet",
-  lead="Chauffage traditionnel, par le sol ou panneaux infrarouges : nous avons la solution, et un nombre impressionnant de pièces en stock.",
+  h1="Le chauffage qui convient à votre maison",
+  lead="Radiateurs, chauffage par le sol ou panneaux infrarouges. Les pièces sont en stock à Mettet.",
   hero="chauffage-par-le-sol-leblanc-mettet.jpg",
   intro_h="Une étude de chauffage sur mesure",
-  intro=["Quel que soit le système choisi, nos conseils de professionnels et notre longue expérience vous aident à faire le bon choix.",
-         "Nous réalisons votre étude de chauffage sur mesure, ainsi qu'un devis reprenant tout le matériel nécessaire à l'installation."],
+  intro=["Vous hésitez entre deux systèmes ? Nous comparons avec vous le coût, le confort et les travaux.",
+         "Nous faisons l'étude de votre maison, puis un devis avec tout le matériel de l'installation."],
   intro_img="radiateur-chauffage-leblanc-mettet.jpg",
   groups=[("Production et régulation",["Chaudières de tous types","Vases d'expansion, circulateurs","Groupes de sécurité, entonnoirs siphonnés","Thermostats d'ambiance"]),
           ("Émission",["Radiateurs et raccords radiateurs","Fixations, vannes et têtes thermostatiques","Chauffage par le sol","Panneaux infrarouges"]),
@@ -221,12 +223,12 @@ PAGES = [
  dict(slug="ventilation-leblanc-sanitaire-mettet.html", crumb="Ventilation",
   title="Ventilation VMC simple et double flux à Mettet | Leblanc Concept",
   desc="Idées, conseils et matériel pour votre ventilation mécanique contrôlée (VMC) simple ou double flux à Mettet. Une maison saine qui respire, été comme hiver.",
-  h1="Une maison saine qui respire",
-  lead="Idées, conseils et tout le matériel pour installer votre ventilation mécanique contrôlée.",
+  h1="De l'air sain dans toute la maison",
+  lead="Conseils et matériel pour installer votre ventilation mécanique contrôlée (VMC).",
   hero="ventilation-leblanc-sanitaire.jpg",
-  intro_h="Les bienfaits d'une VMC",
-  intro=["Une VMC vous apporte un bien-être inestimable : une aération douce et continue, qui ventile l'hiver sans refroidir et aère l'été sans faire entrer l'air chaud.",
-         "Simple flux ou double flux ? Nous vous aidons à choisir le système adapté à votre habitation, et vous trouvez chez nous tout le matériel nécessaire."],
+  intro_h="Ce qu'une VMC change chez vous",
+  intro=["Une VMC renouvelle l'air en continu. En hiver, la maison garde sa chaleur. En été, l'air chaud reste dehors.",
+         "Simple flux ou double flux ? Nous vous aidons à choisir selon votre maison. Tout le matériel est chez nous."],
   intro_img="itho-climatisation-ventilation-leblanc-sanitaire.jpg",
   groups=[("Ventilation",["VMC simple flux","VMC double flux avec récupération de chaleur","Extracteurs pour WC et salles de bain","Grilles d'aération","Gaines et accessoires"])],
   gallery=["ventilation-double-flux.jpg","itho-climatisation-ventilation-leblanc-sanitaire.jpg"],
@@ -234,12 +236,12 @@ PAGES = [
  dict(slug="tuyauteries-leblanc-sanitaire-mettet.html", crumb="Tuyauterie",
   title="Tuyauterie PVC, cuivre, acier et multicouche à Mettet | Leblanc",
   desc="Un stock impressionnant de tuyaux à Mettet : PVC, cuivre, acier, multicouche, PE, égouttage jusqu'au Ø 400, drainage, piscines. Commandes spéciales rapides.",
-  h1="Un stock impressionnant de tuyauterie",
-  lead="PVC, cuivre, acier, multicouche : tout ce dont vous avez besoin, pour l'adduction, l'évacuation et bien d'autres usages.",
+  h1="Tous vos tuyaux, en stock à Mettet",
+  lead="PVC, cuivre, acier, multicouche. Pour amener l'eau, l'évacuer, et bien d'autres usages.",
   hero="leblanc-sanitaire-tuyauterie-mettet.jpg",
   intro_h="Du plus petit au plus grand diamètre",
-  intro=["Piscine, VMC, récupération d'eau de pluie, groupe hydrophore, drainage des fondations… Chaque application demande une tuyauterie spécifique. Faites confiance à notre expérience.",
-         "Vous rénovez une maison ancienne dans le respect des matériaux ? Nous vous procurons toujours les tuyaux de cuivre ou d'acier et leurs accessoires. Et si une pièce n'est pas en stock, nous la commandons dans un minimum de temps."],
+  intro=["Piscine, VMC, eau de pluie, groupe hydrophore, drainage des fondations : chaque usage demande son tuyau. Nous vous indiquons lequel.",
+         "Vous rénovez une maison ancienne ? Nous avons encore les tuyaux de cuivre ou d'acier et leurs accessoires. Une pièce manque ? Nous la commandons."],
   intro_img="tuyauterie-leblanc-sanitaire-chauffage-mettet.jpg",
   groups=[("Sanitaire",["Multicouche, gainé ou non, raccords à compression ou à sertir","Cuivre en barre ou en rouleau, enrobé ou non","Acier galvanisé ou bleu de Meuse, jusqu'au diamètre 3″","Chromé (tube SCHELL)","PVC adduction et évacuation, Ø 20 à 400","PE (Socarex, Geberit…)","Égouttage en stock jusqu'au Ø 400"]),
           ("Chauffage",["Multicouche","Cuivre rigide ou recuit, enrobé ou nu","Acier galvanisé ou bleu de Meuse","Tubes chromés pour radiateurs","Inox pour le tubage des cheminées"]),
@@ -250,11 +252,11 @@ PAGES = [
   title="Citernes, fosses septiques et eau de pluie à Mettet | Leblanc",
   desc="Stockage et traitement de l'eau à Mettet : citernes, fosses septiques, chambres de visite, gouttières, caniveaux et produits bio. Matériel et conseils.",
   h1="Stockage et traitement de l'eau",
-  lead="Récoltez et stockez l'eau de pluie pour la réutiliser de façon intelligente et économique.",
+  lead="Récoltez l'eau de pluie, stockez-la et réutilisez-la.",
   hero="stockage-traitement-de-l-eau.jpg",
-  intro_h="Préservez votre « capital eau »",
-  intro=["Nous mettons à votre disposition tout le matériel et les conseils pour réaliser votre citerne ou votre fosse septique, optimiser son remplissage, l'entretenir et préserver la qualité de votre eau.",
-         "Pour vos citernes et fosses, nous proposons aussi un grand choix de produits bio."],
+  intro_h="Votre citerne, de la pose à l'entretien",
+  intro=["Nous fournissons le matériel et les conseils pour poser votre citerne ou votre fosse septique, la remplir, l'entretenir et garder une eau propre.",
+         "Pour l'entretien, vous trouvez aussi des produits bio."],
   intro_img="citerne-eau-de-pluie-leblanc-sanitaire.jpg",
   groups=[("Stockage",["Citernes","Produits FULGURANT : désinfectants et nettoyants","Taques en fonte ou tampons PVC","Chambres de visite","Fosses septiques et stations d'épuration","Enzymes activateurs et produits de débouchage"]),
           ("Gouttières",["Gouttières en PVC","Déviateurs d'eaux pluviales","Tous les accessoires"]),
@@ -267,8 +269,8 @@ PAGES = [
   h1="Un jardin agréable, toute l'année",
   lead="Confort de jardinage, arrosage du potager, petit étang : nous vous aidons à aménager et entretenir votre jardin.",
   hero="jardinage-jardin-leblanc-sanitaire.jpg",
-  intro_h="Le jardin, un lieu d'évasion pour toute la famille",
-  intro=["Les étés sont de plus en plus beaux : profitez pleinement de votre jardin. Voici ce que nous proposons pour améliorer votre confort, faciliter l'arrosage ou installer un petit étang."],
+  intro_h="Arroser, aménager, entretenir",
+  intro=["Arrosage du potager, petit étang, allée en gravier : voici le matériel que vous trouvez chez nous."],
   intro_img="gardena-tuyau-arrosage-leblanc-sanitaire.jpg",
   groups=[("Arrosage",["Matériel GARDENA","Raccords et lances d'arrosage","Arroseurs","Arrosage goutte-à-goutte","Prises d'eau"]),
           ("Eau et étang",["Pompes pour pièces d'eau","Bâches d'étang","Citernes à eau de pluie en PVC","Déviateurs d'eaux pluviales","Produit de colmatage pour citernes","Bondes"]),
@@ -278,12 +280,12 @@ PAGES = [
  dict(slug="leblanc-sanitaire-mettet.html", crumb="Professionnels",
   title="Matériel professionnel à Mettet : construction, agriculture, voirie | Leblanc",
   desc="Fournisseur de matériel pro à Mettet : construction, agriculture, voirie et distribution d'eau, service incendie, collectivités, outillage RIDGID et ROTHENBERGER, location.",
-  h1="Le matériel professionnel, avec les conseils en prime",
-  lead="Agriculteur, entrepreneur, plombier, chauffagiste, pompier, école ou collectivité : vous ne soupçonnez pas tout ce que nous pouvons vous fournir.",
+  h1="Le matériel des pros, en stock à Mettet",
+  lead="Agriculteur, entrepreneur, plombier, chauffagiste, pompier, école ou commune : voici une partie de ce que nous fournissons.",
   hero="delta-ms-leblanc-sanitaire-chauffage.jpg",
   intro_h="Votre fournisseur de proximité",
-  intro=["Chez Leblanc à Mettet, vous trouvez un large stock et une longue expérience, que vous soyez professionnel ou particulier entreprenant.",
-         "Besoin d'une machine pour un chantier ? Nous louons aussi pinces à couder, sertisseuses et machines à souder par électromanchons pour conduites d'eau et de gaz sous pression."],
+  intro=["Professionnel ou bricoleur, vous trouvez chez nous le stock et le conseil.",
+         "Il vous faut une machine pour un chantier ? Nous louons pinces à couder, sertisseuses et machines à souder par électromanchons."],
   intro_img="pour-les-professionnel-leblanc-mettet.jpg",
   groups=[("Construction",["DELTA-MS pour vos fondations","Films plastique bâtiment","Tuyaux d'égouttage et d'évacuation","Drains et coffrages drainants","Chambres de visite, fosses septiques, bacs dégraisseurs","Citernes, pompes et groupes hydrophores","Filtres, adoucisseurs et anticalcaires","Matériel de débouchage et détartrage","Colles, silicones, téflons","Gaines, cours anglaises, grilles d'aération","VMC simple et double flux, tubage de cheminée","Vérandas, polycarbonate, coupoles","Matériel de soudure du cuivre"]),
           ("Agriculture",["Drainage","Filets, films PVC et bâches pour silos","Abreuvoirs","Flotteurs de prairie"]),
@@ -298,17 +300,22 @@ PAGES = [
 for p in PAGES:
     html = head(p["title"], p["desc"], p["slug"], PH+p["hero"]) + header(p["slug"]) + promo()
     html += page_hero(p["h1"], p["lead"], p["hero"], p["crumb"])
+    html += f'''<nav class="localnav" aria-label="Dans cette page"><div class="container">
+<span class="localnav__title">{p["crumb"]}</span>
+<div class="localnav__links"><a href="#presentation">Présentation</a><a href="#gamme">Gamme</a><a href="#photos">Photos</a></div>
+<a class="btn btn--primary btn--sm" href="contact.html">Demander un devis</a>
+</div></nav>'''
     paras = "".join(f"<p>{x}</p>" for x in p["intro"])
-    html += f'''<section class="section"><div class="container split">
+    html += f'''<section class="section" id="presentation"><div class="container split">
 <div class="reveal"><span class="eyebrow">{p["crumb"]}</span><h2>{p["intro_h"]}</h2>{paras}
 <p><a class="btn btn--outline" href="contact.html">Demander conseil</a></p></div>
 <div class="split__media reveal"><img src="{PH}{p["intro_img"]}" alt="{escape(p["alt"])}" loading="lazy" decoding="async" width="800" height="640"></div>
 </div></section>
-<section class="section section--soft"><div class="container">
-<div class="section-head"><span class="eyebrow">Notre gamme</span><h2>Ce que vous trouvez chez nous</h2><p class="lead">Liste non exhaustive : si vous ne voyez pas ce que vous cherchez, demandez-nous, nous le commandons.</p></div>
+<section class="section section--soft" id="gamme"><div class="container">
+<div class="section-head"><span class="eyebrow">Notre gamme</span><h2>Ce que vous trouvez chez nous</h2><p class="lead">Vous ne voyez pas votre article ? Demandez-le, nous le commandons.</p></div>
 {cats(p["groups"])}
 </div></section>
-<section class="section"><div class="container">
+<section class="section" id="photos"><div class="container">
 <div class="section-head"><span class="eyebrow">En images</span><h2>Quelques produits</h2></div>
 {gallery(p["gallery"], p["alt"])}
 </div></section>
@@ -319,8 +326,8 @@ for p in PAGES:
 
 # ---------- Accueil ----------
 cards = "".join(f'<a class="card reveal{" card--accent" if s=="leblanc-sanitaire-mettet.html" else ""}" href="{s}"><div class="card__img"><img src="{PH}{img}" alt="" loading="lazy" decoding="async" width="500" height="375"></div><div class="card__body"><h3>{n}</h3><p>{d}</p><span class="card__more">Découvrir</span></div></a>' for s,n,d,img in SERVICES)
-feats = [("users","Des conseils de pros","Plus de 50 ans de métier : on vous aide à choisir la bonne solution, pas seulement le bon produit."),
-         ("box","Un stock impressionnant","Des milliers de références disponibles tout de suite, et les commandes spéciales livrées rapidement."),
+feats = [("users","Des conseils de pros","Plus de 50 ans de métier. Nous vous aidons à choisir ce qui convient à votre maison."),
+         ("box","Un grand stock","Des milliers d'articles à emporter le jour même. Le reste, nous le commandons."),
          ("ruler","Étude et devis sur mesure","Étude de chauffage, projet de salle de bain : nous chiffrons tout le matériel nécessaire."),
          ("tool","Location d'outillage","Pinces à couder, sertisseuses, machines à souder par électromanchons pour vos chantiers.")]
 feat_html = "".join(f'<div class="feature reveal"><div class="feature__icon">{ICON[i]}</div><h3>{t}</h3><p>{d}</p></div>' for i,t,d in feats)
@@ -334,7 +341,7 @@ home += f'''<main id="contenu">
 <div class="container">
 <span class="eyebrow">Sanitaire &amp; chauffage à Mettet</span>
 <h1>Construire aujourd'hui <em>les espaces de demain</em></h1>
-<p class="lead">Salle de bain, chauffage, ventilation, tuyauterie, traitement de l'eau : depuis plus de 50 ans, particuliers et professionnels trouvent chez Leblanc le bon matériel et les bons conseils.</p>
+<p class="lead">Salle de bain, chauffage, ventilation, tuyauterie, eau. Depuis plus de 50 ans, particuliers et professionnels viennent chez nous chercher le matériel et le conseil.</p>
 <div class="btn-row"><a class="btn btn--primary" href="#services">Voir nos produits</a><a class="btn btn--ghost" href="contact.html">Demander un devis</a></div>
 <div class="hero__facts">
 <div><b>50+ ans</b><span>d'expérience à Mettet</span></div>
@@ -346,33 +353,33 @@ home += f'''<main id="contenu">
 
 <section class="section" id="services"><div class="container">
 <div class="section-head"><span class="eyebrow">Nos produits</span><h2>Tout pour le sanitaire, le chauffage et l'eau</h2><p class="lead">Un magasin, un showroom et un stock important, sur la route principale qui traverse Mettet.</p></div>
-<div class="grid grid--3">{cards}<a class="card card--cta reveal" href="contact.html"><div class="card__body"><h3>Vous ne trouvez pas votre bonheur ?</h3><p>Notre liste n'est pas exhaustive. Dites-nous ce que vous cherchez, nous le commandons pour vous.</p><span class="card__more">Nous contacter</span></div></a></div>
+<div class="grid grid--3">{cards}<a class="card card--cta reveal" href="contact.html"><div class="card__body"><h3>Vous cherchez autre chose ?</h3><p>Dites-nous quel article il vous faut. Nous le commandons.</p><span class="card__more">Nous contacter</span></div></a></div>
 </div></section>
 
 <section class="section section--soft"><div class="container">
-<div class="section-head center"><span class="eyebrow">Pourquoi Leblanc</span><h2>Plus qu'un magasin, un partenaire de projet</h2></div>
+<div class="section-head center"><span class="eyebrow">Pourquoi Leblanc</span><h2>Ce que vous trouvez chez Leblanc</h2></div>
 <div class="features">{feat_html}</div>
 </div></section>
 
 <section class="section"><div class="container split">
 <div class="split__media reveal"><img src="{PH}show-room-salle-de-bain-leblanc-sanitaire-mettet.jpg" alt="Showroom salle de bain Leblanc à Mettet" loading="lazy" decoding="async" width="800" height="640"></div>
 <div class="reveal"><span class="eyebrow">Showroom</span><h2>Venez voir, toucher, comparer</h2>
-<p>Notre showroom salle de bain vous permet de découvrir meubles, douches, robinetterie et accessoires en vrai, avant de vous décider.</p>
-<p>Construction en préparation, rénovation à venir, simple remplacement ? Venez avec vos envies, vos questions ou vos plans : nous construisons la suite ensemble.</p>
-<div class="btn-row"><a class="btn btn--primary" href="salle-de-bain-leblanc-sanitaire-mettet.html">Découvrir la salle de bain</a><a class="btn btn--outline" href="{MAPS}" target="_blank" rel="noopener noreferrer">Itinéraire</a></div></div>
+<p>Au showroom, vous voyez les meubles, douches, robinets et accessoires en vrai avant de choisir.</p>
+<p>Vous construisez, vous rénovez, vous changez un lavabo ? Apportez vos plans et vos questions.</p>
+<div class="btn-row"><a class="btn btn--primary" href="salle-de-bain-leblanc-sanitaire-mettet.html">Découvrir la salle de bain</a><a class="btn btn--outline" href="{MAPS}">Itinéraire</a></div></div>
 </div></section>
 
 <section class="section section--soft"><div class="container">
-<div class="section-head"><span class="eyebrow">Nos marques</span><h2>Des marques de confiance</h2><p class="lead">Nous avons sélectionné des fabricants reconnus pour leur qualité et leur service après-vente.</p></div>
+<div class="section-head"><span class="eyebrow">Nos marques</span><h2>Des marques de confiance</h2><p class="lead">Nous travaillons avec des fabricants choisis pour leur qualité et leur service après-vente.</p></div>
 <div class="brands">{"".join(f"<span>{b}</span>" for b in brands)}</div>
 </div></section>
 
 <section class="section section--navy"><div class="container split">
 <div class="reveal"><span class="eyebrow">Zone desservie</span><h2>Au service de toute la région</h2>
-<p>Particuliers et professionnels nous font confiance à Mettet et dans toute l'Entre-Sambre-et-Meuse, de Charleroi à Namur.</p>
+<p>Nos clients viennent de Mettet et de toute l'Entre-Sambre-et-Meuse, de Charleroi à Namur.</p>
 <div class="towns">{"".join(f"<span>{t}</span>" for t in TOWNS)}</div></div>
 <div class="reveal"><div class="info-grid">
-<div class="info"><h3>{ICON["pin"]}Adresse</h3><p>Rue Albert 1er 112<br>5640 Mettet</p><a href="{MAPS}" target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps</a></div>
+<div class="info"><h3>{ICON["pin"]}Adresse</h3><p>Rue Albert 1er 112<br>5640 Mettet</p><a href="{MAPS}">Ouvrir dans Google Maps</a></div>
 <div class="info"><h3>{ICON["clock"]}Horaires</h3>{hours_table()}</div>
 </div></div>
 </div></section>
@@ -388,7 +395,7 @@ contact += page_hero("Parlons de votre projet", "Une question, un devis, une pi�
 contact += f'''<section class="section"><div class="container split split--top">
 <div>
 <div id="form-status" role="status" hidden></div>
-<form class="form" action="contact.php" method="post">
+<form class="form" action="contact.php" method="post" novalidate data-form>
 <h2 class="form-title">Envoyer un message</h2>
 <div class="row">
 <div class="field"><label for="nom">Nom <span class="req">*</span></label><input id="nom" name="nom" maxlength="100" autocomplete="name" required></div>
@@ -401,14 +408,14 @@ contact += f'''<section class="section"><div class="container split split--top">
 <div class="hp" aria-hidden="true"><label for="site">Ne pas remplir</label><input id="site" name="site" tabindex="-1" autocomplete="off"></div>
 <input type="hidden" id="ts" name="ts" value="">
 <label class="consent"><input type="checkbox" name="consentement" required><span>J'accepte que mes données soient utilisées pour répondre à ma demande, conformément à la <a href="confidentialite.html">politique de confidentialité</a>. <span class="req">*</span></span></label>
-<div><button class="btn btn--primary" type="submit">Envoyer le message</button></div>
+<div><button class="btn btn--primary btn--submit" type="submit"><span class="btn__label">Envoyer le message</span></button></div>
 <p class="form-note"><span class="req">*</span> Champs obligatoires. Nous répondons en général dans la journée ouvrable.</p>
 </form>
 </div>
 <div class="info-grid info-grid--single">
 <div class="info"><h3>{ICON["phone"]}Téléphone</h3><p><a href="tel:{TEL}">{TEL_TXT}</a></p><p class="note">Fax : 071 72 71 66</p></div>
 <div class="info"><h3>{ICON["mail"]}E-mail</h3><p><a href="mailto:{MAIL}">{MAIL}</a></p></div>
-<div class="info"><h3>{ICON["pin"]}Magasin et showroom</h3><p>Leblanc Sanitaire SRL<br>Rue Albert 1er 112<br>5640 Mettet</p><a href="{MAPS}" target="_blank" rel="noopener noreferrer">Itinéraire dans Google Maps</a></div>
+<div class="info"><h3>{ICON["pin"]}Magasin et showroom</h3><p>Leblanc Sanitaire SRL<br>Rue Albert 1er 112<br>5640 Mettet</p><a href="{MAPS}">Itinéraire dans Google Maps</a></div>
 <div class="info"><h3>{ICON["clock"]}Horaires</h3><p data-open-status class="open-line"><span class="dot"></span><span data-label></span></p>{hours_table()}</div>
 </div>
 </div></section>'''
@@ -418,7 +425,16 @@ write("contact.html", contact)
 # ---------- Pages légales ----------
 def legal(slug, title, h1, body):
     html = head(title, h1 + " du site Leblanc Concept.", slug, PH+"leblanc-sanitaire-chauffage-mettet-namur.jpg").replace('<meta name="description"', '<meta name="robots" content="noindex,follow">\n<meta name="description"', 1) + header(slug)
-    html += f'<main id="contenu"><section class="section"><div class="container prose"><nav class="crumbs crumbs--light" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> › {h1}</nav><h1 class="legal-title">{h1}</h1>{body}</div></section>'
+    n = [0]
+    def anchor(m):
+        n[0] += 1
+        return f'<h2 id="s{n[0]}">{m.group(1)}</h2>'
+    body = re.sub(r'<h2>(.*?)</h2>', anchor, body)
+    titles = re.findall(r'<h2 id="s\d+">(.*?)</h2>', body)
+    toc = "".join('<li><a href="#s%d">%s</a></li>' % (k, re.sub(r"^\d+\.\s*", "", t)) for k, t in enumerate(titles, 1))
+    html += f'''<main id="contenu"><section class="section"><div class="container legal">
+<aside class="toc" aria-label="Sommaire"><p class="toc__title">Sommaire</p><ol>{toc}</ol><p class="toc__done" data-read-count>0 section lue sur {n[0]}</p></aside>
+<div class="prose"><nav class="crumbs crumbs--light" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> › {h1}</nav><h1 class="legal-title">{h1}</h1>{body}</div></div></section>'''
     html += footer()
     write(slug, html)
 
@@ -438,7 +454,7 @@ Téléphone : <a href="tel:{TEL}">{TEL_TXT}</a> · E-mail : <a href="mailto:{MAI
 <h2>Prix et informations</h2>
 <p>Ce site présente nos produits et services ; il ne permet pas d'acheter en ligne. Les prix, disponibilités et conditions des promotions sont confirmés en magasin ou sur devis.</p>
 <h2>Règlement des litiges</h2>
-<p>En cas de réclamation, contactez-nous d'abord : nous cherchons toujours une solution à l'amiable. Les consommateurs peuvent aussi s'adresser au Service de Médiation pour le Consommateur (<a href="https://mediationconsommateur.be" target="_blank" rel="noopener noreferrer">mediationconsommateur.be</a>).</p>
+<p>En cas de réclamation, contactez-nous d'abord : nous cherchons toujours une solution à l'amiable. Les consommateurs peuvent aussi s'adresser au Service de Médiation pour le Consommateur (<a href="https://mediationconsommateur.be">mediationconsommateur.be</a>).</p>
 <h2>Droit applicable</h2>
 <p>Ce site est soumis au droit belge. Voir aussi nos <a href="conditions-utilisation.html">conditions d'utilisation</a>, notre <a href="confidentialite.html">politique de confidentialité</a> et notre <a href="politique-cookies.html">politique cookies</a>.</p>''')
 
@@ -496,7 +512,7 @@ Notre entreprise n'est pas tenue de désigner un délégué à la protection des
 <p>Écrivez-nous à <a href="mailto:{MAIL}">{MAIL}</a>. Nous répondons dans un délai d'un mois. Nous pourrons vous demander de prouver votre identité si nous avons un doute raisonnable.</p>
 
 <h2>9. Réclamation</h2>
-<p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une plainte auprès de l'Autorité de protection des données : Rue de la Presse 35, 1000 Bruxelles · <a href="https://www.autoriteprotectiondonnees.be" target="_blank" rel="noopener noreferrer">autoriteprotectiondonnees.be</a>.</p>
+<p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une plainte auprès de l'Autorité de protection des données : Rue de la Presse 35, 1000 Bruxelles · <a href="https://www.autoriteprotectiondonnees.be">autoriteprotectiondonnees.be</a>.</p>
 
 <h2>10. Mineurs</h2>
 <p>Ce site s'adresse aux adultes. Nous ne collectons pas sciemment de données concernant des enfants de moins de 13 ans.</p>

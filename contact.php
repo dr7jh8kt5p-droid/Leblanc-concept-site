@@ -11,6 +11,14 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 
 function retour(string $etat): void {
+  // Envoi depuis la page (le bouton change d'état sans quitter la page) : réponse JSON
+  if (str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode(['etat' => $etat === 'ok' ? 'ok' : 'erreur']);
+    exit;
+  }
+  // Sans JavaScript : retour classique vers la page contact
   header('Location: contact.html?envoi=' . $etat, true, 303);
   exit;
 }

@@ -617,3 +617,7 @@ h1,h2,h3,h4{color:var(--ink)}
 .footer a:hover{color:#ffb38a}
 .footer__bottom{border-top-color:rgba(255,255,255,.12)}
 .footer .open-line{color:#fff}
+
+/* Nom « Leblanc Concept » aux couleurs du logo : turquoise, bleu, orange */
+.brand b,.brand i{align-self:flex-start;background:linear-gradient(90deg,#0f9a8d 0%,#2f5fe0 50%,#e8601f 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.footer .brand b,.footer .brand i{background-image:linear-gradient(90deg,#3fd0c0 0%,#7fa2ff 50%,#ff8a4c 100%)}

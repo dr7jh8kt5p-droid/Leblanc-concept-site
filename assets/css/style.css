@@ -525,3 +525,95 @@ section[id],[id^="s"]{scroll-margin-top:calc(var(--header-h) + 64px)}
   .header .container{gap:.8rem}
   .menu-toggle{order:3}
 }
+
+/* =====================================================================
+   Palette tirée du logo (cercle chromatique)
+   Le bleu et le turquoise sont voisins (harmonie analogue) ; l'orange est
+   leur complémentaire. Bleu profond pour la structure, turquoise pour les
+   fonds clairs et les validations, orange réservé aux actions.
+   ===================================================================== */
+:root{
+  --logo-blue:#2f5fe0;
+  --logo-teal:#13a89a;
+  --logo-orange:#f26a2d;
+  --deep:#13254f;            /* bleu du logo, assombri : fonds sombres, titres */
+  --deep-2:#1c3268;
+  --ink:#16203a;
+  --navy:#13254f;
+  --muted:#55607a;
+  --link:#2448b8;            /* bleu lisible sur blanc (contraste 7:1) */
+  --teal-dark:#0b7d72;       /* turquoise lisible sur blanc */
+  --teal-tint:#eaf6f4;
+  --blue-tint:#eff3fc;
+  --bg-soft:var(--teal-tint);
+  --accent:#c2410c;          /* orange d'action, contraste AA avec le blanc */
+  --accent-hover:#9a3412;
+  --line:rgba(19,37,79,.1);
+  --blue:var(--link);
+}
+a{color:var(--link)}
+a:hover{color:var(--deep)}
+:focus-visible{outline-color:var(--logo-blue)}
+h1,h2,h3,h4{color:var(--ink)}
+
+.topbar{background:var(--deep);color:#c5cee6}
+.dot.is-open{background:#3fd0c0;box-shadow:0 0 0 4px rgba(19,168,154,.25)}
+.nav a[aria-current="page"],.sub-toggle[aria-current="page"]{background:var(--deep);color:#fff}
+
+.hero,.page-hero{background:var(--deep)}
+.hero::after{background:linear-gradient(180deg,rgba(19,37,79,.35) 0%,rgba(19,37,79,.7) 55%,rgba(13,26,56,.95) 100%)}
+.page-hero::after{background:linear-gradient(180deg,rgba(19,37,79,.45),rgba(13,26,56,.9))}
+.hero h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:#ff8a4c}
+.hero .lead,.page-hero .lead{color:#dbe2f3}
+.crumbs{color:#c5cee6}
+.btn--ghost{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.1)}
+
+.section--soft{background:var(--teal-tint)}
+.card{background:var(--blue-tint)}
+.section--soft .card{background:#fff}
+.card__more{color:var(--link)}
+.card--accent{background:var(--deep)}
+.card--accent .card__more{color:#ff8a4c}
+.card--cta{background:var(--teal-dark)}
+.card--cta .card__body p{color:#d9f2ee}
+.card--cta .card__more{color:#fff}
+
+.features{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.feature{background:#fff;border-top:4px solid var(--logo-teal);border-radius:18px}
+.feature:nth-child(3n+2){border-top-color:var(--logo-blue)}
+.feature:nth-child(3n+3){border-top-color:var(--logo-orange)}
+.feature h3{margin-bottom:.4rem}
+
+.cat h3::before{background:var(--logo-teal)}
+.cat:nth-child(3n+2) h3::before{background:var(--logo-blue)}
+.cat:nth-child(3n+3) h3::before{background:var(--logo-orange)}
+.checklist li::before{background-color:rgba(19,168,154,.16)}
+
+.section--navy{background:var(--deep);color:#c5cee6}
+.section--navy .info{background:var(--deep-2)}
+.section--navy .info a{color:#8fb0ff}
+.towns span{background:rgba(255,255,255,.09)}
+.info{background:var(--blue-tint)}
+.info h3 svg{color:var(--logo-teal)}
+
+.cta{background:var(--deep)}
+.cta::before,.cta::after{display:none}
+.cta{border-top:4px solid var(--logo-teal)}
+
+.form{background:var(--blue-tint)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--logo-blue);box-shadow:0 0 0 4px rgba(47,95,224,.18)}
+.field.is-valid input,.field.is-valid select,.field.is-valid textarea{border-color:var(--teal-dark)}
+.btn.is-done{background:var(--teal-dark)!important;border-color:var(--teal-dark)!important}
+.alert--ok{background:var(--teal-tint);color:#0a5c54}
+
+.toc{background:var(--blue-tint)}
+.toc li.is-read a::before{border-color:var(--teal-dark);background-color:var(--teal-dark)}
+.toc__done.is-complete{color:var(--teal-dark)}
+
+.localnav__links a[aria-current="true"]{background:var(--blue-tint);color:var(--deep)}
+
+.footer{background:var(--deep);color:#c5cee6}
+.footer a,.footer h4,.footer .brand,.footer .brand b,.footer .brand i{color:#fff}
+.footer a:hover{color:#ffb38a}
+.footer__bottom{border-top-color:rgba(255,255,255,.12)}
+.footer .open-line{color:#fff}

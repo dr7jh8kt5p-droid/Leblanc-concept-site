@@ -144,7 +144,7 @@ def footer():
 <li><a href="mailto:{MAIL}">{MAIL}</a></li>
 <li><a href="{MAPS}">Itinéraire</a></li>
 </ul></div>
-<div><h4>Horaires</h4><p data-open-status class="open-line"><span class="dot"></span><span data-label>Magasin de Mettet</span></p><p><a href="contact.html#horaires">Voir les horaires</a></p></div>
+<div id="horaires"><h4>Horaires</h4><p data-open-status class="open-line"><span class="dot"></span><span data-label>Magasin de Mettet</span></p>{hours_table()}</div>
 </div>
 <div class="footer__bottom">
 <span>© <span id="y">2026</span> Leblanc Sanitaire SRL · Rue Albert 1er 112, 5640 Mettet · BCE/TVA BE 0446.181.192 · RPM Liège, division Namur</span>
@@ -410,7 +410,6 @@ contact += f'''<section class="section"><div class="container split split--top">
 <div class="info"><h3>{ICON["phone"]}Téléphone</h3><p><a href="tel:{TEL}">{TEL_TXT}</a></p><p class="note">Fax : 071 72 71 66</p></div>
 <div class="info"><h3>{ICON["mail"]}E-mail</h3><p><a href="mailto:{MAIL}">{MAIL}</a></p></div>
 <div class="info"><h3>{ICON["pin"]}Magasin et showroom</h3><p>Leblanc Sanitaire SRL<br>Rue Albert 1er 112<br>5640 Mettet</p><a href="{MAPS}">Itinéraire dans Google Maps</a></div>
-<div class="info" id="horaires"><h3>{ICON["clock"]}Horaires</h3><p data-open-status class="open-line"><span class="dot"></span><span data-label></span></p>{hours_table()}</div>
 </div>
 </div></section>'''
 contact += footer()

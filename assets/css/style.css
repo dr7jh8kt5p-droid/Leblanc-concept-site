@@ -621,3 +621,8 @@ h1,h2,h3,h4{color:var(--ink)}
 /* Nom « Leblanc Concept » aux couleurs du logo : turquoise, bleu, orange */
 .brand b,.brand i{align-self:flex-start;background:linear-gradient(90deg,#0f9a8d 0%,#2f5fe0 50%,#e8601f 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .footer .brand b,.footer .brand i{background-image:linear-gradient(90deg,#3fd0c0 0%,#7fa2ff 50%,#ff8a4c 100%)}
+/* Horaires en bas de page */
+@media (min-width:901px){.footer__grid{grid-template-columns:1.2fr .9fr .9fr 1.6fr}}
+.footer .hours th{color:#fff;padding-right:1rem}
+.footer .hours td{color:#c5cee6;white-space:nowrap;font-size:.84rem}
+.footer .hours tr.is-today th,.footer .hours tr.is-today td{color:#ff8a4c}

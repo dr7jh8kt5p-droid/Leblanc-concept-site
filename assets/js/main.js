@@ -24,7 +24,10 @@
       } else if (!open && root.classList.contains("menu-open")) {
         root.classList.remove("menu-open");
         document.body.style.top = "";
-        window.scrollTo(0, lockY);
+        // retour instantané, sans défilement visible
+        root.style.scrollBehavior = "auto";
+        window.scrollTo({ top: lockY, left: 0, behavior: "instant" });
+        root.style.scrollBehavior = "";
       }
     };
     toggle.addEventListener("click", function () { setMenu(!nav.classList.contains("is-open")); });

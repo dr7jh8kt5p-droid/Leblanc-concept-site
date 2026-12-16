@@ -1,0 +1,118 @@
+/* =====================================================================
+   Exemple 2 : effets et fonds à thème (carrelage, tuyaux, eau, chaleur)
+   S'ajoute par-dessus style.css. Tout s'arrête si le visiteur a demandé
+   moins d'animations dans les réglages de son appareil.
+   ===================================================================== */
+
+/* ---------- Ouverture : le logo apparaît, puis un rideau d'eau se lève ---------- */
+.intro{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:var(--deep);pointer-events:none;clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.77,0,.18,1) .15s}
+.intro img{width:110px;height:auto;opacity:0;transform:scale(.6) rotate(-25deg);animation:intro-logo .7s var(--spring) .1s forwards}
+.intro::after{content:"Leblanc Concept";position:absolute;top:calc(50% + 78px);font-family:"Montserrat",var(--font-head);font-weight:800;font-size:1.5rem;letter-spacing:-.02em;background:linear-gradient(90deg,#3fd0c0,#7fa2ff,#ff8a4c);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:intro-text .5s ease .45s forwards}
+.intro.is-gone{clip-path:inset(0 0 100% 0)}
+@keyframes intro-logo{to{opacity:1;transform:none}}
+@keyframes intro-text{to{opacity:1;transform:translateY(0)}from{transform:translateY(8px)}}
+
+/* ---------- Héros : zoom lent sur la photo, titre mot par mot ---------- */
+.hero__img{animation:kenburns 18s ease-out both;will-change:transform}
+@keyframes kenburns{from{transform:scale(1.18)}to{transform:scale(1)}}
+.hero .container{transform:translateY(var(--hero-shift,0));opacity:var(--hero-fade,1)}
+.word{display:inline-block;opacity:0;transform:translateY(.55em) rotate(2deg);animation:word .8s var(--ease) forwards}
+@keyframes word{to{opacity:1;transform:none}}
+.hero .lead,.hero .btn-row{opacity:0;animation:rise .8s var(--ease) forwards}
+.hero .lead{animation-delay:.9s}
+.hero .btn-row{animation-delay:1.05s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* Ondes d'eau qui partent derrière le titre */
+.ripples{position:absolute;right:8%;top:50%;width:520px;height:520px;transform:translateY(-50%);pointer-events:none;z-index:1}
+.ripples span{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(63,208,192,.5);opacity:0;animation:ripple 6s cubic-bezier(.2,.6,.3,1) infinite}
+.ripples span:nth-child(2){animation-delay:2s;border-color:rgba(127,162,255,.45)}
+.ripples span:nth-child(3){animation-delay:4s;border-color:rgba(255,138,76,.45)}
+@keyframes ripple{0%{transform:scale(.15);opacity:.9}100%{transform:scale(1);opacity:0}}
+@media (max-width:860px){.ripples{width:320px;height:320px;right:-80px;top:30%}}
+
+/* ---------- Bulles qui montent (sections sombres) ---------- */
+.bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bubbles i{position:absolute;bottom:-40px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),rgba(63,208,192,.18) 60%,transparent 70%);border:1px solid rgba(255,255,255,.18);animation:bubble linear infinite}
+@keyframes bubble{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}50%{transform:translate(18px,-50vh)}100%{transform:translate(-12px,-110vh);opacity:0}}
+.hero .container,.section--navy .container,.cta>*,.footer .container{position:relative;z-index:2}
+.section--navy,.footer{position:relative;overflow:hidden}
+
+/* ---------- Vagues entre les sections ---------- */
+.wave{display:block;width:100%;height:70px;margin-bottom:-1px;position:relative;z-index:1}
+.wave--deep path{fill:var(--deep)}
+.wave path.w2{opacity:.45}
+.wave path{animation:wave-move 9s ease-in-out infinite alternate}
+.wave path.w2{animation-duration:12s;animation-direction:alternate-reverse}
+@keyframes wave-move{from{transform:translateX(0)}to{transform:translateX(-60px)}}
+.wave-wrap{line-height:0;overflow:hidden}
+
+/* ---------- Carrelage sur les fonds clairs ---------- */
+.section--soft{position:relative;background-color:var(--teal-tint);background-image:
+  linear-gradient(rgba(255,255,255,.75) 2px,transparent 2px),
+  linear-gradient(90deg,rgba(255,255,255,.75) 2px,transparent 2px);
+  background-size:56px 56px;background-position:-1px -1px}
+.section--soft::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 20% 0%,rgba(47,95,224,.10),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(242,106,45,.10),transparent 50%)}
+.section--soft>.container{position:relative}
+
+/* ---------- Grandes formes à thème sur les fonds blancs (goutte, flamme, robinet) ---------- */
+.deco{position:absolute;pointer-events:none;z-index:0;opacity:.07;width:min(36vw,420px);aspect-ratio:1;background:center/contain no-repeat;transform:translateY(var(--py,0))}
+.deco--drop{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 6C50 6 18 44 18 64a32 32 0 0 0 64 0C82 44 50 6 50 6z' fill='%232f5fe0'/%3E%3C/svg%3E")}
+.deco--flame{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M52 4c4 18-10 26-10 40 0 6 4 10 8 10-2-10 8-16 10-26 12 12 20 24 20 38a30 30 0 0 1-60 0c0-24 28-34 32-62z' fill='%23f26a2d'/%3E%3C/svg%3E")}
+.deco--tap{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%2313a89a' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 40h44a14 14 0 0 1 14 14v6M42 40V24M30 22h24M10 34v12'/%3E%3Cpath d='M78 72c0 0-5 7-5 10a5 5 0 0 0 10 0c0-3-5-10-5-10z' fill='%2313a89a' stroke='none'/%3E%3C/svg%3E")}
+.section{position:relative}
+.section>.container{position:relative;z-index:2}
+
+/* ---------- Le tuyau qui se dessine au défilement ---------- */
+.pipeline{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:1;overflow:visible}
+.pipeline .pipe-bg{fill:none;stroke:rgba(19,37,79,.07);stroke-width:14;stroke-linecap:round;stroke-linejoin:round}
+.pipeline .pipe{fill:none;stroke:url(#pipe-grad);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.pipeline .joint{fill:#fff;stroke:rgba(19,37,79,.18);stroke-width:3}
+.pipeline .drop{fill:#2f5fe0}
+main{position:relative}
+@media (max-width:720px){.pipeline .pipe{stroke-width:4}.pipeline .pipe-bg{stroke-width:9}}
+
+/* ---------- Titres : trait aux couleurs du logo qui se trace ---------- */
+.section-head h2,.split h2{position:relative;padding-bottom:.35em}
+.section-head h2::after,.split h2::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:72px;border-radius:4px;background:linear-gradient(90deg,var(--logo-teal),var(--logo-blue),var(--logo-orange));transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease) .2s}
+.section-head.center h2::after{left:50%;margin-left:-36px}
+.is-in h2::after,.section-head.is-in h2::after{transform:scaleX(1)}
+
+/* ---------- Cartes : apparition en cascade, reflet au survol ---------- */
+.grid .card.reveal,.features .feature.reveal,.cats .cat.reveal{transition-delay:calc(var(--i,0) * 70ms)}
+.reveal{opacity:0;transform:translateY(40px) scale(.97)}
+.reveal.is-in{opacity:1;transform:none}
+.card{isolation:isolate}
+.card::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.35),transparent 40%);opacity:0;transition:opacity .3s}
+.card:hover::after{opacity:1}
+.card__img{position:relative}
+.card__img::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,var(--logo-teal),var(--logo-blue),var(--logo-orange));transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.card:hover .card__img::after{transform:scaleX(1)}
+
+/* Galerie : photos qui se dévoilent comme un carreau qu'on pose */
+.gallery a{clip-path:inset(0 0 100% 0);transition:clip-path .9s cubic-bezier(.77,0,.18,1),transform .2s var(--spring)}
+.gallery.is-in a{clip-path:inset(0 0 0 0)}
+
+/* Marques : défilement continu */
+.brands{flex-wrap:nowrap;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.brands__track{display:flex;gap:.6rem;flex:none;animation:marquee 32s linear infinite}
+.brands:hover .brands__track{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(calc(-50% - .3rem))}}
+
+/* Photo du bloc showroom : légère profondeur au défilement */
+.split__media img{transform:scale(1.12) translateY(var(--py,0));transition:transform .1s linear}
+
+/* Moins d'animations demandées : tout est affiché tout de suite, sans mouvement */
+@media (prefers-reduced-motion:reduce){
+  .intro{display:none}
+  .word,.hero .lead,.hero .btn-row{opacity:1!important;transform:none!important}
+  .ripples,.bubbles{display:none}
+  .gallery a{clip-path:none}
+  .brands{flex-wrap:wrap;mask-image:none;-webkit-mask-image:none}
+  .brands__track{animation:none;flex-wrap:wrap}
+  .brands__track[aria-hidden]{display:none}
+  .section-head h2::after,.split h2::after{transform:scaleX(1)}
+}
+
+.has-intro .hero .lead{animation-delay:1.8s}.has-intro .hero .btn-row{animation-delay:1.95s}

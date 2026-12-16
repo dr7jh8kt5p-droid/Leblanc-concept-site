@@ -10,17 +10,28 @@
   var toggle = document.querySelector(".menu-toggle");
   var nav = document.getElementById("nav");
   if (toggle && nav) {
-    toggle.addEventListener("click", function () {
-      var open = nav.classList.toggle("is-open");
+    // Quand le menu est ouvert, la page derrière ne bouge plus (y compris sur iPhone)
+    var lockY = 0;
+    var setMenu = function (open) {
+      nav.classList.toggle("is-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && nav.classList.contains("is-open")) {
-        nav.classList.remove("is-open");
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.focus();
+      toggle.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+      var root = document.documentElement;
+      if (open && !root.classList.contains("menu-open")) {
+        lockY = window.scrollY;
+        document.body.style.top = -lockY + "px";
+        root.classList.add("menu-open");
+      } else if (!open && root.classList.contains("menu-open")) {
+        root.classList.remove("menu-open");
+        document.body.style.top = "";
+        window.scrollTo(0, lockY);
       }
+    };
+    toggle.addEventListener("click", function () { setMenu(!nav.classList.contains("is-open")); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("is-open")) { setMenu(false); toggle.focus(); }
     });
+    window.addEventListener("resize", function () { if (window.innerWidth > 980 && nav.classList.contains("is-open")) setMenu(false); });
   }
 
   // Horaires : [ouverture, fermeture] en minutes, par jour (0 = dimanche)

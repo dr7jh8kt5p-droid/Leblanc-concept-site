@@ -46,15 +46,8 @@
     split(h1);
   }
 
-  // 3. Ondes et bulles
+  // 3. Bulles
   var hero = document.querySelector(".hero, .page-hero");
-  if (hero && !reduce) {
-    var r = document.createElement("div");
-    r.className = "ripples";
-    r.setAttribute("aria-hidden", "true");
-    r.innerHTML = "<span></span><span></span><span></span>";
-    hero.appendChild(r);
-  }
   var bubbles = function (el, n) {
     if (reduce || !el) return;
     var b = document.createElement("div");

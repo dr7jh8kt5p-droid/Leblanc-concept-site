@@ -110,7 +110,7 @@ def header(active):
 </div></div>
 <header class="header"><div class="container">
 {brand()}
-<button class="menu-toggle" aria-controls="nav" aria-expanded="false"><span class="hp">Menu</span>{ICON["menu"]}</button>
+<button class="menu-toggle" aria-controls="nav" aria-expanded="false" aria-label="Ouvrir le menu">{ICON["menu"]}<svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <nav id="nav" class="nav" aria-label="Navigation principale">
 <a href="index.html"{cur("index.html")}>Accueil</a>
 <div class="has-sub"><button class="sub-toggle" type="button" aria-expanded="false" aria-controls="sub-produits"{svc_active}>Nos produits{ICON["chev"]}</button><div class="sub" id="sub-produits">{sub}<a class="sub__all" href="index.html#services">Tous les produits</a></div></div>

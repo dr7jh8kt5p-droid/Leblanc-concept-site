@@ -23,14 +23,6 @@
 .hero .btn-row{animation-delay:1.05s}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 
-/* Ondes d'eau qui partent derrière le titre */
-.ripples{position:absolute;right:8%;top:50%;width:520px;height:520px;transform:translateY(-50%);pointer-events:none;z-index:1}
-.ripples span{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(63,208,192,.5);opacity:0;animation:ripple 6s cubic-bezier(.2,.6,.3,1) infinite}
-.ripples span:nth-child(2){animation-delay:2s;border-color:rgba(127,162,255,.45)}
-.ripples span:nth-child(3){animation-delay:4s;border-color:rgba(255,138,76,.45)}
-@keyframes ripple{0%{transform:scale(.15);opacity:.9}100%{transform:scale(1);opacity:0}}
-@media (max-width:860px){.ripples{width:320px;height:320px;right:-80px;top:30%}}
-
 /* ---------- Bulles qui montent (sections sombres) ---------- */
 .bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .bubbles i{position:absolute;bottom:-40px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),rgba(63,208,192,.18) 60%,transparent 70%);border:1px solid rgba(255,255,255,.18);animation:bubble linear infinite}
@@ -107,7 +99,7 @@ main{position:relative}
 @media (prefers-reduced-motion:reduce){
   .intro{display:none}
   .word,.hero .lead,.hero .btn-row{opacity:1!important;transform:none!important}
-  .ripples,.bubbles{display:none}
+  .bubbles{display:none}
   .gallery a{clip-path:none}
   .brands{flex-wrap:wrap;mask-image:none;-webkit-mask-image:none}
   .brands__track{animation:none;flex-wrap:wrap}

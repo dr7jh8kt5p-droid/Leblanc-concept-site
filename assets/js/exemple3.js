@@ -7,7 +7,7 @@
   var NS = "http://www.w3.org/2000/svg";
   var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
 
-  // Étapes du voyage : début (en part de la hauteur du décor) et nom affiché
+  // Étapes du voyage (en part de la hauteur du décor), pour repère dans le code
   var STAGES = [
     [0, "Salle de bain"],
     [0.22, "Dans les murs"],
@@ -20,14 +20,6 @@
   scene.className = "scene";
   scene.setAttribute("aria-hidden", "true");
   document.body.insertBefore(scene, document.body.firstChild);
-
-  var gauge = document.createElement("div");
-  gauge.className = "depth";
-  gauge.setAttribute("aria-hidden", "true");
-  gauge.innerHTML = '<div class="depth__rail"><span class="depth__fill"></span></div>' +
-    STAGES.map(function (s, i) { return '<span class="depth__mark" data-i="' + i + '"></span>'; }).join("") +
-    '<span class="depth__label"></span>';
-  document.body.appendChild(gauge);
 
   var svg, track, drop, mainPipe, mainLen = 0, W = 0, H = 0, VH = 0;
 
@@ -192,7 +184,6 @@
     return mainPipe.getPointAtLength(lo);
   };
 
-  var marks, fill, label, lastStage = -1, labelTimer;
   var update = function () {
     if (!svg) return;
     var doc = document.documentElement;
@@ -206,20 +197,6 @@
     // la goutte reste à hauteur du milieu de l'écran, dans le tuyau
     var pt = pointAtY(shift + VH * 0.55);
     drop.setAttribute("transform", "translate(" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + ")");
-    // jauge de profondeur
-    var at = (shift + VH * 0.5) / H, stage = 0;
-    for (var i = 0; i < STAGES.length; i++) if (at >= STAGES[i][0]) stage = i;
-    if (!marks) { marks = gauge.querySelectorAll(".depth__mark"); fill = gauge.querySelector(".depth__fill"); label = gauge.querySelector(".depth__label"); }
-    fill.style.transform = "scaleY(" + prog.toFixed(3) + ")";
-    if (stage !== lastStage) {
-      lastStage = stage;
-      marks.forEach(function (m, k) { m.classList.toggle("is-past", k <= stage); });
-      label.textContent = STAGES[stage][1];
-      label.style.top = (stage / (STAGES.length - 1) * 100) + "%";
-      gauge.classList.add("is-talking");
-      clearTimeout(labelTimer);
-      labelTimer = setTimeout(function () { gauge.classList.remove("is-talking"); }, 1800);
-    }
   };
 
   var ticking = false;

@@ -4,12 +4,18 @@
   var NS = "http://www.w3.org/2000/svg";
   var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
 
-  // 1. Ouverture : une fois par visite
+  // 1. Ouverture
   var introDelay = 0;
   if (!reduce) {
-    var seen = false;
-    try { seen = sessionStorage.getItem("lb-intro") === "1"; sessionStorage.setItem("lb-intro", "1"); } catch (e) {}
-    if (!seen) {
+    // Écran d'ouverture à chaque lancement du site (pas en passant d'une page à l'autre)
+    var internal = false;
+    try { internal = sessionStorage.getItem("lb-nav") === "1"; sessionStorage.removeItem("lb-nav"); } catch (e) {}
+    document.addEventListener("click", function (ev) {
+      var a = ev.target.closest && ev.target.closest("a[href]");
+      if (!a || a.target === "_blank" || a.origin !== location.origin || a.getAttribute("href").charAt(0) === "#") return;
+      try { sessionStorage.setItem("lb-nav", "1"); } catch (e) {}
+    }, true);
+    if (!internal) {
       var intro = document.createElement("div");
       intro.className = "intro";
       intro.setAttribute("aria-hidden", "true");

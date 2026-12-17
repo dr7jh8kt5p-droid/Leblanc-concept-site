@@ -640,3 +640,12 @@ h1,h2,h3,h4{color:var(--ink)}
   .menu-open .topbar{display:none}
   .nav.is-open a,.nav.is-open .sub-toggle{font-size:1.15rem;padding:.9em 1em}
 }
+
+/* Écran d'ouverture : logo Leblanc à chaque lancement du site */
+.intro{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:#13254f;pointer-events:none;clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.77,0,.18,1) .15s}
+.intro img{width:110px;height:auto;opacity:0;transform:scale(.6) rotate(-25deg);animation:intro-logo .7s var(--spring) .1s forwards}
+.intro::after{content:"Leblanc Concept";position:absolute;top:calc(50% + 78px);font-family:"Montserrat",var(--font-head);font-weight:800;font-size:1.5rem;letter-spacing:-.02em;background:linear-gradient(90deg,#3fd0c0,#7fa2ff,#ff8a4c);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:intro-text .5s ease .45s forwards}
+.intro.is-gone{clip-path:inset(0 0 100% 0)}
+@keyframes intro-logo{to{opacity:1;transform:none}}
+@keyframes intro-text{to{opacity:1;transform:translateY(0)}from{transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.intro{display:none}}

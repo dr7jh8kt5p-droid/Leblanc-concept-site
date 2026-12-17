@@ -324,3 +324,25 @@
     });
   }
 })();
+
+// Écran d'ouverture (logo Leblanc)
+(function () {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // Écran d'ouverture à chaque lancement du site (pas en passant d'une page à l'autre)
+    var internal = false;
+    try { internal = sessionStorage.getItem("lb-nav") === "1"; sessionStorage.removeItem("lb-nav"); } catch (e) {}
+    document.addEventListener("click", function (ev) {
+      var a = ev.target.closest && ev.target.closest("a[href]");
+      if (!a || a.target === "_blank" || a.origin !== location.origin || a.getAttribute("href").charAt(0) === "#") return;
+      try { sessionStorage.setItem("lb-nav", "1"); } catch (e) {}
+    }, true);
+    if (!internal) {
+      var intro = document.createElement("div");
+      intro.className = "intro";
+      intro.setAttribute("aria-hidden", "true");
+      intro.innerHTML = '<img src="assets/img/logo.svg" alt="">';
+      document.body.appendChild(intro);
+      setTimeout(function () { intro.classList.add("is-gone"); }, 1100);
+      setTimeout(function () { intro.remove(); }, 2300);
+    }
+})();

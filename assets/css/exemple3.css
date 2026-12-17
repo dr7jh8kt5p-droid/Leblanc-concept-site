@@ -1,0 +1,91 @@
+/* =====================================================================
+   Exemple 3 : le parcours de l'eau
+   Un décor fixe derrière la page descend avec le défilement :
+   salle de bain, murs, chaufferie, sous-sol, égouts.
+   ===================================================================== */
+
+/* Le décor */
+html{background:#f2faf9}
+body{background:transparent}
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.scene__svg{position:absolute;left:0;top:0;will-change:transform}
+
+/* Tuyaux : coque, corps et eau qui coule à l'intérieur */
+.p-shell{fill:none;stroke:#9aa8c4;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.p-body{fill:none;stroke:#f7f9fc;stroke-linecap:round;stroke-linejoin:round}
+.p-flow{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16 22;animation:flow 1.4s linear infinite}
+.p-flow.main{stroke:#2f5fe0;opacity:.75}
+.p-flow.hot{stroke:#f26a2d;opacity:.8;animation-duration:1.8s;animation-direction:reverse}
+.p-flow.cold{stroke:#13a89a;opacity:.8;animation-duration:2s;animation-direction:reverse}
+.p-body.hot{stroke:#fff4ee}
+.p-body.cold{stroke:#eefaf8}
+@keyframes flow{to{stroke-dashoffset:-38}}
+.valve__body{fill:#fff;stroke:#c9d3e6;stroke-width:3}
+.valve__wheel{animation:turn 6s ease-in-out infinite}
+@keyframes turn{0%,70%{transform:rotate(0)}85%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
+
+/* Douche, robinet, baignoire */
+.rain{stroke:#2f5fe0;stroke-width:2.5;stroke-linecap:round;opacity:0;animation:rain 1.1s linear infinite}
+@keyframes rain{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(160px);opacity:0}}
+.faucet-drop{animation:drip 2.4s cubic-bezier(.5,0,.9,.5) infinite}
+@keyframes drip{0%,40%{transform:translateY(0) scale(.4);opacity:0}50%{opacity:1;transform:translateY(0) scale(1)}100%{transform:translateY(60px);opacity:0}}
+.tub__water,.cistern__water,.sewer__water{animation:sway 4s ease-in-out infinite alternate}
+.sewer__water{animation:stream 3s linear infinite}
+@keyframes sway{from{transform:translateX(0)}to{transform:translateX(-40px)}}
+@keyframes stream{from{transform:translateX(0)}to{transform:translateX(-160px)}}
+
+/* Radiateur, chaudière, compteur */
+.heat{opacity:0;animation:heat 2.4s ease-out infinite}
+@keyframes heat{0%{opacity:0;transform:translateY(10px)}30%{opacity:.7}100%{opacity:0;transform:translateY(-30px)}}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flicker .5s ease-in-out infinite alternate}
+.flame--in{animation-duration:.35s}
+@keyframes flicker{from{transform:scale(1,1)}to{transform:scale(.9,1.12)}}
+.boiler__glow{animation:glow 2s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.5}to{opacity:1}}
+.meter__needle{animation:needle 3s linear infinite}
+@keyframes needle{to{transform:rotate(360deg)}}
+.s-bubble{animation:sbub 4s ease-in infinite}
+@keyframes sbub{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(-120px,-26px);opacity:0}}
+.valve__wheel,.meter__needle{transform-box:fill-box;transform-origin:center}
+
+/* La goutte voyageuse */
+.traveler path{filter:drop-shadow(0 4px 6px rgba(19,37,79,.35))}
+
+/* Jauge de profondeur, sur le bord droit */
+.depth{position:fixed;right:14px;top:calc(var(--header-h) + 60px);bottom:110px;width:12px;z-index:40;pointer-events:none}
+.depth__rail{position:absolute;left:4px;top:0;bottom:0;width:4px;border-radius:4px;background:rgba(19,37,79,.12);overflow:hidden}
+.depth__fill{position:absolute;inset:0;background:linear-gradient(180deg,#13a89a,#2f5fe0,#f26a2d);transform:scaleY(0);transform-origin:top}
+.depth__mark{position:absolute;left:0;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #b8c3d9;transform:translateY(-50%);transition:background .3s,border-color .3s}
+.depth__mark[data-i="0"]{top:0}.depth__mark[data-i="1"]{top:25%}.depth__mark[data-i="2"]{top:50%}.depth__mark[data-i="3"]{top:75%}.depth__mark[data-i="4"]{top:100%}
+.depth__mark.is-past{background:#2f5fe0;border-color:#2f5fe0}
+.depth__label{position:absolute;right:22px;transform:translateY(-50%) translateX(6px);white-space:nowrap;background:#13254f;color:#fff;font-size:.8rem;font-weight:600;padding:.35em .75em;border-radius:999px;opacity:0;transition:opacity .3s,transform .3s,top .4s}
+.depth.is-talking .depth__label{opacity:1;transform:translateY(-50%)}
+@media (max-width:720px){.depth{right:2px;width:8px;bottom:96px;top:calc(var(--header-h) + 30px)}.depth__rail{left:2px;width:3px}.depth__mark{width:8px;height:8px;border-width:1.5px}.depth__label{display:none}}
+.menu-open .depth{display:none}
+
+/* Le contenu laisse voir le décor : sections transparentes, blocs de texte sur verre dépoli */
+main>.section,.section--soft{background:transparent!important}
+.section--soft::before{display:none}
+.glass,.section-head,.split>div:not(.split__media),.prose,.form,.info,.toc,.cta{background:rgba(255,255,255,.84);-webkit-backdrop-filter:saturate(160%) blur(14px);backdrop-filter:saturate(160%) blur(14px);border-radius:26px;box-shadow:0 10px 40px -20px rgba(19,37,79,.35)}
+.section-head{padding:clamp(1.4rem,3vw,2.2rem) clamp(1.4rem,3vw,2.4rem);max-width:760px}
+.section-head.center{max-width:760px}
+.split>div:not(.split__media){padding:clamp(1.4rem,3vw,2.4rem)}
+.prose{padding:clamp(1.4rem,3vw,2.6rem)}
+.legal{align-items:start}
+.cta{background:rgba(19,37,79,.92)}
+.card,.feature,.cat{box-shadow:0 10px 30px -18px rgba(19,37,79,.45)}
+.card{background:#fff}
+.section--navy,main>.section.section--navy{background:rgba(19,37,79,.9)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.section--navy .split>div:not(.split__media){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.section--navy .info{background:var(--deep-2)}
+.footer{background:rgba(13,26,56,.94)}
+.wave-wrap{opacity:.9}
+.wave--deep path{fill:rgba(19,37,79,.88)}
+.footer-wrap .wave--deep path{fill:rgba(13,26,56,.94)}
+.page-hero,.hero{z-index:1}
+
+/* Moins d'animations demandées : le décor reste, sans mouvement */
+@media (prefers-reduced-motion:reduce){
+  .scene *{animation:none!important}
+  .depth__label{transition:none}
+}

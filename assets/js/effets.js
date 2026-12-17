@@ -1,4 +1,4 @@
-// Exemple 2 : effets d'ouverture, de défilement et décors à thème
+// Exemple 3 : effets communs (ouverture, titres, bulles, vagues) d'ouverture, de défilement et décors à thème
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var NS = "http://www.w3.org/2000/svg";
@@ -80,19 +80,6 @@
     el.parentNode.insertBefore(w, el);
   });
 
-  // 5. Grandes formes à thème sur les sections blanches
-  var kinds = ["drop", "flame", "tap"];
-  var plain = document.querySelectorAll("main > .section:not(.section--soft):not(.section--navy)");
-  plain.forEach(function (sec, n) {
-    if (!sec.querySelector(".container")) return;
-    var d = document.createElement("div");
-    d.className = "deco deco--" + kinds[n % 3];
-    d.setAttribute("aria-hidden", "true");
-    if (n % 2) { d.style.left = "-6%"; } else { d.style.right = "-5%"; }
-    d.style.top = "8%";
-    sec.insertBefore(d, sec.firstChild);
-  });
-
   // 6. Marques en défilement continu (liste doublée pour la boucle)
   var brands = document.querySelector(".brands");
   if (brands) {
@@ -127,53 +114,8 @@
     });
   });
 
-  // 9. Le tuyau : un trait qui serpente le long de la page et se remplit au défilement
-  var main = document.querySelector("main");
   var pipe = null, len = 0;
-  var buildPipe = function () {
-    if (!main) return;
-    var old = main.querySelector(".pipeline");
-    if (old) old.remove();
-    var W = main.clientWidth, H = main.scrollHeight;
-    var secs = main.querySelectorAll(":scope > section");
-    if (secs.length < 2) return;
-    var margin = W < 720 ? 10 : Math.max(18, (W - 1200) / 2 - 30);
-    var xl = margin, xr = W - margin;
-    var startY = secs[0].offsetTop + secs[0].offsetHeight - 10;
-    var d = "M" + xl + " " + startY, side = 0, joints = [[xl, startY]];
-    for (var k = 1; k < secs.length; k++) {
-      var top = secs[k].offsetTop, bottom = top + secs[k].offsetHeight;
-      var x = side ? xr : xl;
-      var y = bottom - 24, rr = 24;
-      // descend le long de la section, puis coude vers l'autre côté
-      d += " L" + x + " " + (y - rr);
-      if (k < secs.length - 1) {
-        var nx = side ? xl : xr, dir = side ? -1 : 1;
-        d += " Q" + x + " " + y + " " + (x + dir * rr) + " " + y;
-        d += " L" + (nx - dir * rr) + " " + y;
-        d += " Q" + nx + " " + y + " " + nx + " " + (y + rr);
-        joints.push([x, y], [nx, y]);
-        side = 1 - side;
-      }
-    }
-    var svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("class", "pipeline");
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("width", W);
-    svg.setAttribute("height", H);
-    svg.style.height = H + "px";
-    svg.innerHTML = '<defs><linearGradient id="pipe-grad" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse">' +
-      '<stop offset="0" stop-color="#13a89a"/><stop offset=".5" stop-color="#2f5fe0"/><stop offset="1" stop-color="#f26a2d"/></linearGradient></defs>' +
-      '<path class="pipe-bg" d="' + d + '"/><path class="pipe" d="' + d + '"/>' +
-      joints.map(function (j) { return '<circle class="joint" cx="' + j[0] + '" cy="' + j[1] + '" r="9"/>'; }).join("") +
-      '<circle class="drop" r="7"/>';
-    main.insertBefore(svg, main.firstChild);
-    pipe = svg.querySelector(".pipe");
-    len = pipe.getTotalLength();
-    pipe.style.strokeDasharray = len;
-    pipe.style.strokeDashoffset = reduce ? 0 : len;
-    tick();
-  };
+  var buildPipe = function () {};
 
   // 10. Mouvements liés au défilement
   var ticking = false;

@@ -106,3 +106,4 @@ main{position:relative}
 }
 
 .has-intro .hero .lead{animation-delay:1.8s}.has-intro .hero .btn-row{animation-delay:1.95s}
+.cta>.bubbles{position:absolute;inset:0;z-index:0}
